@@ -1641,7 +1641,7 @@ body[data-sc="match"]::before,body[data-sc="watch"]::before{background:linear-gr
 .rmact2{display:flex;gap:7px;margin-top:8px}
 .rmp{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 4px!important;min-height:0!important;border-radius:999px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;font-size:13px!important;font-weight:800!important;text-decoration:none;box-shadow:none!important}
 .rmp b{font-size:15px}.rmp.rmw{background:linear-gradient(180deg,#2bd46b,#139c48)!important;border-color:#2bd46b!important}.rmp:active{transform:scale(.94)}
-.lvtools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.lvtools{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
 .lvtools button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:#fff!important;font-size:11.5px!important;font-weight:800!important;min-height:0!important}
 .lvtools i{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;font-style:normal;font-size:22px;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.18);box-shadow:0 6px 16px #0006}
 .lvtools #fxOpen i{background:linear-gradient(145deg,#ff5ac8,#8a2be2);border-color:#ffb3ec;box-shadow:0 0 16px #ff5ac866}
@@ -1758,6 +1758,7 @@ body.lvdesk #livePane .lhalf .lnm{bottom:8px;font-size:14px}
 .stul{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}.stur{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
 .stur .av{width:44px;height:44px;flex:0 0 auto}.stur span{flex:1;min-width:0}.stur b{display:block;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stur small{color:var(--mut);font-size:11.5px}.stur code{color:#ffd24a;font-weight:800}
 .stcp{padding:6px 9px!important;min-height:0!important;border-radius:10px!important;font-size:14px!important;box-shadow:none!important}
+.lvtools button.mut i{background:rgba(255,45,85,.25);border-color:#ff2d55}.lvtools i{width:46px!important;height:46px!important;font-size:20px!important}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -3739,7 +3740,7 @@ function renderRoom(){
   body.innerHTML=`${NET.host?'Mande o link ou convide quem está online.':'Você está na sala. Aguarde o dono da sala começar.'} ${g.id==='ludo'?'Ludo aceita de 2 a 4 jogadores.':''}${g.duo?'<br><br>🤝 <b style="color:var(--txt)">Dominó em dupla</b>: até 4 jogadores, 2 contra 2. Lugar vazio vira robô. O dono da sala toca em <b>⇄ Trocar</b> pra montar as duplas.':''}
     ${NET.host?`<div class="rmui ${LIVE.on?'lvon':''}">${LIVE.on?'':`<input type="text" readonly value="${link}" class="rmlink">`}
     <div class="rmact2"><a class="rmp rmw" href="https://wa.me/?text=${encodeURIComponent(msg+link)}" target="_blank" rel="noopener"><b>💬</b>WhatsApp</a><button class="rmp" id="cpL"><b>🔗</b>Copiar</button><button class="rmp" id="invOn"><b>🟢</b>Chamar</button></div>
-    ${LIVE.on?`<div class="lvtools"><button id="fxOpen"><i>✨</i><span>Efeitos</span></button><button id="fxWait" class="${FX.wait?'on':''}"><i>${FX.wait?'▶️':'⏸️'}</i><span>${FX.wait?'Voltar':'Espera'}</span></button><button id="${LIVE.priv?'pvOff':'pvOn'}" class="${LIVE.priv?'on':''} ${!LIVE.priv&&!canPrivLive()?'lock':''}"><i>${LIVE.priv?'🌍':'🔒'}</i><span>${LIVE.priv?'Abrir':'Privada'}</span></button><button id="lvRoom" class="end"><i>⏹️</i><span>Encerrar</span></button></div>
+    ${LIVE.on?`<div class="lvtools"><button id="lvMic" class="${VOICE.on?'':'mut'}"><i>${VOICE.on?'🎙️':'🔇'}</i><span>${VOICE.on?'Som ligado':'Mudo'}</span></button><button id="fxOpen"><i>✨</i><span>Efeitos</span></button><button id="fxWait" class="${FX.wait?'on':''}"><i>${FX.wait?'▶️':'⏸️'}</i><span>${FX.wait?'Voltar':'Espera'}</span></button><button id="${LIVE.priv?'pvOff':'pvOn'}" class="${LIVE.priv?'on':''} ${!LIVE.priv&&!canPrivLive()?'lock':''}"><i>${LIVE.priv?'🌍':'🔒'}</i><span>${LIVE.priv?'Abrir':'Privada'}</span></button><button id="lvRoom" class="end"><i>⏹️</i><span>Encerrar</span></button></div>
       ${LIVE.priv?`<div class="pvbox"><div><small>🔒 LIVE PRIVADA · código</small><b>${LIVE.code}</b></div><button id="pvShare">📤 Mandar código</button></div>`:''}
       ${FX.wait?`<div class="wtog"><button id="wMicT" class="${FX.wMic!==false?'on':''}">${FX.wMic!==false?'🎙️ Som ao vivo: ligado':'🔇 Som ao vivo: desligado'}</button><button id="wMusT" class="${FX.wMus?'on':''}">${FX.wMus==='ext'?'🎧 Música do celular':FX.wMus?'🎶 Música: tocando':'🎵 Música de fundo anima a live'}</button></div>`:''}
       <div class="lvfh"><b>💬 Conversas da live</b><button id="lvClr">🧹 Limpar</button></div><div id="lvFeed" class="lvfeed"></div><small class="rmhint">🔴 Você está ao vivo em "Lives nos jogos" · seus convites avisam que é live</small>`
@@ -3758,6 +3759,7 @@ function renderRoom(){
   const cp=body.querySelector('#cpL');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Link copiado!');}catch(e){body.querySelector('input').select();toast('Segure o link e toque em Copiar');}};
   const lvr=body.querySelector('#lvRoom');if(lvr)lvr.onclick=async()=>{if(LIVE.on){FX.wait=false;fxApply();const fs=document.getElementById('fxSheet');if(fs)fs.remove();}await liveToggle();renderRoom();};
   const fxo=body.querySelector('#fxOpen');if(fxo)fxo.onclick=fxSheet;
+  const lmc=body.querySelector('#lvMic');if(lmc)lmc.onclick=async()=>{await toggleMic();renderRoom();try{liveUI();}catch(e){}};
   const lvc=body.querySelector('#lvClr');if(lvc)lvc.onclick=()=>modal('🧹 Limpar conversas da live?','Some a rolagem de comentários e presentes pra todo mundo que está assistindo.',[{t:'Cancelar'},{t:'🧹 Limpar',pri:1,f:()=>{lvClear();setTimeout(renderRoom,50);}}]);
   setTimeout(lvFeedUI,0);
   const fxw=body.querySelector('#fxWait');if(fxw)fxw.onclick=()=>{if(!CAM.on||!CAM.stream){toast('📷 Ligue a câmera pra usar a tela de espera');return;}FX.wait=!FX.wait;fxApply();waitAudio();renderRoom();toast(FX.wait?'⏸️ Tela de espera no ar':'▶️ Câmera de volta');};
@@ -4398,9 +4400,10 @@ const liveHas=id=>!!LIVE&&LIVE.on&&(id===liveHostId()||LIVE.guests.includes(id))
 function livePub(){roomPub({t:'live',on:LIVE.on,guests:LIVE.guests});presence();}
 async function liveToggle(){
   if(!NET.host||NET.spec){toast('Só o dono da sala abre a live');return;}
-  if(LIVE.on){LIVE.on=false;LIVE.priv=false;LIVE.guests.forEach(id=>roomPub({t:'camoff',to:id}));LIVE.guests=[];livePub();if(CAM.on)camStop();liveUI();toast('🔴 Live encerrada');return;}
+  if(LIVE.on){if(LIVE.micAuto&&VOICE.on&&!(M&&M.net)){LIVE.micAuto=false;try{VOICE.on=false;VOICE.stream&&VOICE.stream.getAudioTracks().forEach(t=>t.enabled=false);voiceUI();}catch(e){}}LIVE.on=false;LIVE.priv=false;LIVE.guests.forEach(id=>roomPub({t:'camoff',to:id}));LIVE.guests=[];livePub();if(CAM.on)camStop();liveUI();toast('🔴 Live encerrada');return;}
   if(!CAM.on)await camStart();if(!CAM.on)return;
-  LIVE.on=true;LLOG.length=0;LJW.clear();roomPub({t:'lclr'});ltopReset();if(S.lvxd!==today()){S.lvxd=today();xpAdd(20);}livePub();liveUI();toast('🔴 Você está ao vivo! Quem estiver na sala vê seu rosto em cima do jogo');
+  LIVE.on=true;LLOG.length=0;LJW.clear();roomPub({t:'lclr'});ltopReset();
+  if(!VOICE.stream){LIVE.micAuto=true;try{await toggleMic();}catch(e){}}else if(!VOICE.on){try{await toggleMic();}catch(e){}}if(S.lvxd!==today()){S.lvxd=today();xpAdd(20);}livePub();liveUI();toast('🔴 Você está ao vivo! Quem estiver na sala vê seu rosto em cima do jogo');
 }
 function liveAsk(){if(LIVE.guests.includes(S.uid)){toast('Você já está na live');return;}
   if(LIVE.asked){toast('⏳ Pedido já enviado — espere o dono aceitar');return;}LIVE.asked=true;roomPub({t:'liveask',name:S.name,photo:thumbS()||thumb()});liveUI();toast('🙋 Você entrou na fila — o dono escolhe quem entra');}
@@ -4504,6 +4507,7 @@ function liveUI(){
     if(LIVE.guests.includes(S.uid)){const a=h('button',null,'🚪 Sair da live');a.onclick=liveLeaveMe;bar.append(a);
       const mm=h('button',VOICE.on?'':'lvoff',VOICE.on?'🎙️ Mudo':'🔇 Som');mm.title=VOICE.on?'Deixar mudo':'Ligar microfone';mm.onclick=e=>{e.stopPropagation();micMuteToggle();};bar.append(mm);
       const cc=h('button',FX.avatar?'lvoff':'',FX.avatar?'📷 Abrir':'📷 Fechar');cc.title=FX.avatar?'Abrir câmera':'Fechar câmera (fica sua foto)';cc.onclick=e=>{e.stopPropagation();camCloseToggle();};bar.append(cc);}
+    if(NET.host&&!NET.spec&&LIVE.on){const hm=h('button',VOICE.on?'':'lvoff',VOICE.on?'🎙️ Mudo':'🔇 Som');hm.title=VOICE.on?'Deixar a live sem som':'Ligar o som da live';hm.onclick=e=>{e.stopPropagation();micMuteToggle();};bar.append(hm);}
     const sz=h('button',null,LVSM?'🔼 Tela grande':'🔽 Tela normal');sz.onclick=e=>{e.stopPropagation();liveSize();};bar.append(sz);
     const f=h('button','pri','⛶ Tela cheia');f.onclick=()=>liveFull(true);bar.append(f);p.append(bar);});
   {const wv=$('#wView');if(wv&&NET.spec&&LIVE.on&&!WT.last&&!wv.querySelector('.wwlive'))wv.innerHTML='<div class="wwait wwlive">🔴 Live no ar — a partida ainda não começou.<br><small>Assista a live aqui em cima e peça pra entrar se quiser.</small></div>';}
