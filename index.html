@@ -3299,8 +3299,26 @@ if(!S.uid){S.uid='u'+Math.random().toString(36).slice(2,10)+Date.now().toString(
 const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
 const TOP={inv:'arenadm/v3/inv',fol:'arenadm/v3/fol',freq:'arenadm/v3/freq',bingo:'arenadm/v3/bingo',brank:'arenadm/v3/brank',bimg:'arenadm/v3/bimg',st:'arenadm/v3/st',unb:'arenadm/v3/unb',lobby:'arenadm/v2/lobby',me:()=>'arenadm/v2/u/'+S.uid,user:id=>'arenadm/v2/u/'+id,room:r=>'arenadm/v2/r/'+r,cfg:'arenadm/v3/cfg',tour:id=>'arenadm/v3/tour/'+id,parc:'arenadm/v3/parc',rank:w=>'arenadm/v3/rank/'+w,ib:id=>'arenadm/v3/ib/'+id};
 const BUS={subs:new Set(),cli:null,clis:[],bc:null,ready:false,q:[]};
+/* 3º caminho de conexão: Supabase Realtime (backup quando os servidores públicos MQTT falham) */
+const RT={ws:null,ref:0,joined:new Map(),ok:false,hb:0,try:0};
+const RTK='sb_publishable_pGU6dHjB-rfIEpMOmkW9Nw_UFjGAKaM',RTH='axvmtjxjcepymkyaquol.supabase.co';
+const rtName=t=>'adm_'+t.replace(/^arenadm\//,'').replace(/[^a-zA-Z0-9_-]/g,'_');
+function rtConnect(){if(LOCAL||ROBONAV||(RT.ws&&RT.ws.readyState<2))return;
+  try{const ws=new WebSocket(`wss://${RTH}/realtime/v1/websocket?apikey=${RTK}&vsn=1.0.0`);RT.ws=ws;
+    ws.onopen=()=>{RT.ok=true;RT.try=0;RT.joined.clear();[...BUS.subs].forEach(rtJoin);clearInterval(RT.hb);RT.hb=setInterval(()=>rtSend('phoenix','heartbeat',{}),25000);
+      const first=!BUS.ready;BUS.ready=true;busFlush();setTimeout(()=>{presence();busPub(TOP.lobby,{t:'who'});if(first)try{onlineUI();}catch(_){}},400);};
+    ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m.event==='broadcast'&&m.payload&&m.payload.event==='m'){const q=m.payload.payload;if(q&&typeof q.t==='string'&&typeof q.s==='string')busRecv(q.t,q.s);}};
+    ws.onclose=()=>{RT.ok=false;clearInterval(RT.hb);BUS.ready=(BUS.clis||[]).length>0;setTimeout(rtConnect,Math.min(30000,3000*(++RT.try)));};
+    ws.onerror=()=>{};}catch(e){setTimeout(rtConnect,8000);}}
+function rtSend(topic,event,payload,jr){if(!RT.ok||!RT.ws||RT.ws.readyState!==1)return false;const ref=String(++RT.ref);const m={topic,event,payload,ref};if(jr)m.join_ref=jr;try{RT.ws.send(JSON.stringify(m));return ref;}catch(e){return false;}}
+function rtJoin(t){if(t.includes('+')||RT.joined.has(t)||!RT.ok)return;const tp='realtime:'+rtName(t);const r=rtSend(tp,'phx_join',{config:{broadcast:{self:false,ack:false},presence:{key:''},private:false}},String(RT.ref+1));if(r)RT.joined.set(t,r);}
+function rtLeave(t){const jr=RT.joined.get(t);if(!jr)return;RT.joined.delete(t);rtSend('realtime:'+rtName(t),'phx_leave',{},jr);}
+function rtPub(t,s){if(LOCAL||ROBONAV||t.includes('+'))return;const jr=RT.joined.get(t);
+  if(jr&&rtSend('realtime:'+rtName(t),'broadcast',{type:'broadcast',event:'m',payload:{t,s}},jr))return;
+  fetch(`https://${RTH}/realtime/v1/api/broadcast`,{method:'POST',headers:{'apikey':RTK,'Content-Type':'application/json'},body:JSON.stringify({messages:[{topic:rtName(t),event:'m',payload:{t,s}}]}),keepalive:true}).catch(()=>{});}
 function busConnect(){
   if(LOCAL){BUS.bc=new BroadcastChannel('adm_bus');BUS.bc.onmessage=e=>busRecv(e.data.t,e.data.s);[...BUS.subs].forEach(localRetained);BUS.ready=true;busFlush();setTimeout(()=>{presence();busPub(TOP.lobby,{t:'who'});},50);return;}
+  rtConnect();
   if(!window.mqtt){setTimeout(busConnect,3000);return;}
   // conecta nos DOIS servidores ao mesmo tempo: quem estiver em qualquer um deles se enxerga
   BUS.clis=[];
@@ -3310,20 +3328,20 @@ function busConnect(){
       [...BUS.subs].forEach(x=>c.subscribe(x,{qos:0}));const first=!BUS.ready;BUS.ready=true;busFlush();
       presence();busPub(TOP.lobby,{t:'who'});if(first)setTimeout(()=>{try{onlineUI();}catch(_){}},1500);});
     c.on('message',(tp,m)=>busRecv(tp,m.toString()));
-    c.on('close',()=>{BUS.clis=BUS.clis.filter(x=>x!==c);BUS.cli=BUS.clis[0]||null;BUS.ready=BUS.clis.length>0;});
+    c.on('close',()=>{BUS.clis=BUS.clis.filter(x=>x!==c);BUS.cli=BUS.clis[0]||null;BUS.ready=BUS.clis.length>0||RT.ok;});
     c.on('error',()=>{});
   });
 }
 function busFlush(){while(BUS.ready&&BUS.q.length){const [t,o,r]=BUS.q.shift();busPub(t,o,r);}}
 function topicMatch(sub,t){if(sub===t)return true;if(!sub.includes('+'))return false;const a=sub.split('/'),b=t.split('/');return a.length===b.length&&a.every((x,i)=>x==='+'||x===b[i]);}
 function localRetained(sub){if(!BUS.bc)return;let r={};try{r=JSON.parse(localStorage.getItem('adm_ret')||'{}');}catch(e){}Object.entries(r).forEach(([t,s])=>{if(topicMatch(sub,t))setTimeout(()=>busRecv(t,s),20);});}
-function busSub(t){if(BUS.subs.has(t))return;BUS.subs.add(t);(BUS.clis||[]).forEach(c=>{try{c.subscribe(t,{qos:0});}catch(e){}});if(BUS.bc)localRetained(t);}
-function busUnsub(t){BUS.subs.delete(t);(BUS.clis||[]).forEach(c=>{try{c.unsubscribe(t);}catch(e){}});}
+function busSub(t){if(BUS.subs.has(t))return;BUS.subs.add(t);rtJoin(t);(BUS.clis||[]).forEach(c=>{try{c.subscribe(t,{qos:0});}catch(e){}});if(BUS.bc)localRetained(t);}
+function busUnsub(t){BUS.subs.delete(t);rtLeave(t);(BUS.clis||[]).forEach(c=>{try{c.unsubscribe(t);}catch(e){}});}
 function busPub(t,o,retain){
   if(!BUS.ready){BUS.q.push([t,o,retain]);return;}
   o.from=S.uid;if(!retain)o._i=Math.random().toString(36).slice(2,9);const s=JSON.stringify(o);
   if(BUS.bc){if(retain){try{const r=JSON.parse(localStorage.getItem('adm_ret')||'{}');r[t]=s;localStorage.setItem('adm_ret',JSON.stringify(r));}catch(e){}}BUS.bc.postMessage({t,s});}
-  else (BUS.clis||[]).forEach(c=>{try{c.publish(t,s,{qos:0,retain:!!retain});}catch(e){}});
+  else{(BUS.clis||[]).forEach(c=>{try{c.publish(t,s,{qos:0,retain:!!retain});}catch(e){}});rtPub(t,s);}
 }
 function busClear(t){
   if(BUS.bc){try{const r=JSON.parse(localStorage.getItem('adm_ret')||'{}');delete r[t];localStorage.setItem('adm_ret',JSON.stringify(r));}catch(e){}BUS.bc.postMessage({t,s:''});}
