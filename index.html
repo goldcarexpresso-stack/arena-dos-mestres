@@ -1686,6 +1686,14 @@ body:has(#roomCam) .nav,body:has(#roomCam) .ajuda-flutuante{visibility:hidden}
 .sairbig{display:block;width:100%;margin:14px 0 6px;padding:14px!important;border-radius:16px!important;font-size:16px!important;font-weight:900!important;color:#fff!important;background:linear-gradient(180deg,#ff4d6d,#c9184a)!important;border:0!important;box-shadow:0 6px 0 #7a0f2e,0 10px 24px #0006!important}
 .sairbig:active{transform:translateY(4px);box-shadow:0 2px 0 #7a0f2e!important}
 .flashc{animation:flc 1.2s 2}@keyframes flc{50%{box-shadow:0 0 0 3px #ffd24a,0 0 30px #ffd24a}}
+.gm.gmgift{display:flex;align-items:center;gap:8px;position:relative;margin:5px 0;padding:6px 10px!important;border-radius:14px;background:linear-gradient(90deg,rgba(255,90,200,.28),rgba(255,210,74,.18));border:1px solid rgba(255,210,74,.55);animation:gmgin .5s cubic-bezier(.3,1.5,.5,1);overflow:hidden}
+.gmg-art{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;font-size:24px;animation:gmgb 1.6s ease-in-out infinite}.gmg-art img{width:34px;height:34px;object-fit:contain}
+.gmg-sp{position:absolute;right:8px;top:4px;font-style:normal;animation:gmgs 1.4s ease-in-out infinite}
+.gm.gmgift::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:gmgsh 2.4s ease-in-out infinite}
+@keyframes gmgin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}@keyframes gmgb{50%{transform:scale(1.18) rotate(-8deg)}}@keyframes gmgs{50%{transform:scale(1.5);opacity:.4}}@keyframes gmgsh{60%,100%{transform:translateX(100%)}}
+.lvfh{display:flex;align-items:center;justify-content:space-between;margin-top:12px}.lvfh b{font-size:13px;color:#ffd24a}
+.lvfh button{padding:6px 12px!important;min-height:0!important;border-radius:999px!important;font-size:12px!important;font-weight:800!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;box-shadow:none!important}
+.lvfeed{max-height:140px;overflow:auto;margin-top:6px;padding:6px 8px;border-radius:14px;background:rgba(0,0,0,.25);font-size:13px}.lvfeed .gm{margin:3px 0}.lvfe{color:var(--mut);font-size:12px;text-align:center;padding:8px}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -3661,7 +3669,8 @@ function renderRoom(){
     ${NET.host?`<div class="rmui ${LIVE.on?'lvon':''}">${LIVE.on?'':`<input type="text" readonly value="${link}" class="rmlink">`}
     <div class="rmact2"><a class="rmp rmw" href="https://wa.me/?text=${encodeURIComponent(msg+link)}" target="_blank" rel="noopener"><b>💬</b>WhatsApp</a><button class="rmp" id="cpL"><b>🔗</b>Copiar</button><button class="rmp" id="invOn"><b>🟢</b>Chamar</button></div>
     ${LIVE.on?`<div class="lvtools"><button id="fxOpen"><i>✨</i><span>Efeitos</span></button><button id="fxWait" class="${FX.wait?'on':''}"><i>${FX.wait?'▶️':'⏸️'}</i><span>${FX.wait?'Voltar':'Espera'}</span></button><button id="${LIVE.priv?'pvOff':'pvOn'}" class="${LIVE.priv?'on':''} ${!LIVE.priv&&!canPrivLive()?'lock':''}"><i>${LIVE.priv?'🌍':'🔒'}</i><span>${LIVE.priv?'Abrir':'Privada'}</span></button><button id="lvRoom" class="end"><i>⏹️</i><span>Encerrar</span></button></div>
-      ${LIVE.priv?`<div class="pvbox"><div><small>🔒 LIVE PRIVADA · código</small><b>${LIVE.code}</b></div><button id="pvShare">📤 Mandar código</button></div>`:''}<small class="rmhint">🔴 Você está ao vivo em "Lives nos jogos" · seus convites avisam que é live</small>`
+      ${LIVE.priv?`<div class="pvbox"><div><small>🔒 LIVE PRIVADA · código</small><b>${LIVE.code}</b></div><button id="pvShare">📤 Mandar código</button></div>`:''}
+      <div class="lvfh"><b>💬 Conversas da live</b><button id="lvClr">🧹 Limpar</button></div><div id="lvFeed" class="lvfeed"></div><small class="rmhint">🔴 Você está ao vivo em "Lives nos jogos" · seus convites avisam que é live</small>`
     :`<button id="lvRoom" class="rmlive"><i>🎥</i> Fazer live enquanto espera</button>`}</div>`:''}
     <div class="lbl">Jogadores na sala (${NET.players.length}/${NET.max})</div><div id="rl"></div>`;
   const rl=body.querySelector('#rl');
@@ -3677,6 +3686,8 @@ function renderRoom(){
   const cp=body.querySelector('#cpL');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Link copiado!');}catch(e){body.querySelector('input').select();toast('Segure o link e toque em Copiar');}};
   const lvr=body.querySelector('#lvRoom');if(lvr)lvr.onclick=async()=>{if(LIVE.on){FX.wait=false;fxApply();const fs=document.getElementById('fxSheet');if(fs)fs.remove();}await liveToggle();renderRoom();};
   const fxo=body.querySelector('#fxOpen');if(fxo)fxo.onclick=fxSheet;
+  const lvc=body.querySelector('#lvClr');if(lvc)lvc.onclick=()=>modal('🧹 Limpar conversas da live?','Some a rolagem de comentários e presentes pra todo mundo que está assistindo.',[{t:'Cancelar'},{t:'🧹 Limpar',pri:1,f:()=>{lvClear();setTimeout(renderRoom,50);}}]);
+  setTimeout(lvFeedUI,0);
   const fxw=body.querySelector('#fxWait');if(fxw)fxw.onclick=()=>{if(!CAM.on||!CAM.stream){toast('📷 Ligue a câmera pra usar a tela de espera');return;}FX.wait=!FX.wait;fxApply();renderRoom();toast(FX.wait?'⏸️ Tela de espera no ar':'▶️ Câmera de volta');};
   roomCamUI();
   const pvo=body.querySelector('#pvOn');if(pvo)pvo.onclick=()=>{if(!canPrivLive()){modal('🔒 Live privada',`Libera no <b>nível 5 (Desafiante)</b> ou com <b>👑 Premium</b>.<br><br>Você está no nível ${myLv()} — faltam ${Math.max(0,lvT(5)-xpOf())} XP. Vitória vale +30 XP.`,[{t:'👑 Ver Premium',pri:1,f:()=>{go('wallet');setTimeout(()=>shopOpen('prem'),200);}},{t:'Voltar à sala',f:renderRoom}]);return;}
@@ -3728,7 +3739,7 @@ function onRoom(o){
     if(LIVE.on&&LIVE.priv&&!NET.specs.some(x=>x.id===o.from)&&String((o.info&&o.info.code)||'')!==LIVE.code){roomPub({t:'nowatch',to:o.from,priv:1});return;}
     if(NET.specs.length>=MAXSPEC&&!NET.specs.some(x=>x.id===o.from)){roomPub({t:'nowatch',to:o.from,full:1});return;}
     if(!NET.specs.some(x=>x.id===o.from)){NET.specs.push({id:o.from,name:(o.info&&o.info.name)||'Jogador',photo:o.info&&o.info.photo,cos:o.info&&o.info.cos});toast('👀 '+((o.info&&o.info.name)||'Alguém')+' está assistindo');}
-    if(LIVE.on)roomPub({t:'live',on:true,guests:LIVE.guests});pubRoster();scrPush(true);return;}
+    if(LIVE.on){roomPub({t:'live',on:true,guests:LIVE.guests});roomPub({t:'hist',to:o.from,log:LLOG.slice(-40)});}pubRoster();scrPush(true);return;}
   if(o.t==='micst'){if(o.on)MICON.add(o.from);else MICON.delete(o.from);renderSeats();return;}
   if(o.t==='askmic'){if(!NET.specs.some(x=>x.id===o.from))return;ASKS.add(o.from);renderSeats();const sp=NET.specs.find(x=>x.id===o.from);
     if(!NET.specMic)return;toast('✋ '+sp.name+' quer falar — toque na bolinha dele');
@@ -3777,7 +3788,7 @@ function onRoom(o){
   }
   if(o.t==='g'){if(M)M.acts=(M.acts||0)+1;if(M&&M.recv)M.recv(o.d,o.from);return;}
   if(o.t==='emo'){if(NET.specs.some(x=>x.id===o.from))seatPop(o.from,o.e);else fly(o.e,true);return;}
-  if(o.t==='chat'){const p=NET.players.find(x=>x.id===o.from),sp=NET.specs.find(x=>x.id===o.from);if(isBlk(o.from))return;gchatAdd(p?p.name:sp?'👀 '+sp.name:(o.name?'👀 '+o.name:'Amigo'),o.text,false);return;}
+  if(o.t==='chat'){const p=NET.players.find(x=>x.id===o.from),sp=NET.specs.find(x=>x.id===o.from);if(isBlk(o.from))return;const wn=p?p.name:sp?'👀 '+sp.name:(o.name?'👀 '+o.name:'Amigo');gchatAdd(wn,o.text,false);llogPush({k:'c',w:wn,x:modShow(String(o.text||'').slice(0,200))});return;}
   if(o.t==='rematch'){NET.rm.add(o.from);const p=NET.players.find(x=>x.id===o.from);toast((p?p.name:'Alguém')+' quer revanche!');checkRematch();return;}
   if(o.t==='bye')onBye(o.from);
 }
@@ -3931,6 +3942,8 @@ function onRoomSpec(o){
     if(NET.specs.some(x=>x.id===S.uid))clearInterval(WT.joinT);
     clearTimeout(WT.endT);if(NET.players.length<2&&!LIVE.on)WT.endT=setTimeout(watchEnded,6000);return;}
   if(o.t==='scr'){WT.last=o;clearInterval(WT.joinT);renderWatch();return;}
+  if(o.t==='hist'){if(o.to!==S.uid||!Array.isArray(o.log))return;const l=$('#wChat');l.innerHTML='';o.log.slice(-40).forEach(e=>{const d=e&&llogLine(e);if(d)l.append(d);});l.scrollTop=l.scrollHeight;return;}
+  if(o.t==='lclr'){$('#wChat').innerHTML='';return;}
   if(o.t==='chat'){if(isBlk(o.from))return;const p=NET.players.find(x=>x.id===o.from),sp=NET.specs.find(x=>x.id===o.from);wchatAdd(p?'🎮 '+p.name:'👀 '+(sp?sp.name:(o.name||'Plateia')),modShow(o.text));return;}
   if(o.t==='emo'){if(NET.specs.some(x=>x.id===o.from))seatPop(o.from,o.e);else fly(o.e,true);return;}
   if(o.t==='micst'){if(o.on)MICON.add(o.from);else MICON.delete(o.from);renderSeats();return;}
@@ -3945,6 +3958,14 @@ function watchUI(){if(!NET.spec)return;const o=WT.last||{};const g=GAMES.find(x=
   $('#wInfo').innerHTML=`${(o.n||NET.players.map(p=>p.name)).map(esc).join(' <i>x</i> ')}${o.sc&&o.need>1?` · Placar <b>${o.sc[0]} x ${o.sc[1]}</b>`:''} · 👀 ${NET.specs.length||1}`;
   const inq=NET.queue.includes(S.uid),qb=$('#wQueue');qb.textContent=inq?`✋ Na fila: ${NET.queue.indexOf(S.uid)+1}º — sair da fila`:'✋ Quero jogar a próxima';qb.classList.toggle('pri',!inq);
   const solo=String(NET.room||'').startsWith('solo');qb.style.display=(g&&g.id==='ludo')||solo?'none':'';{const wa=$('#wLiveAsk');if(wa&&solo)wa.style.display='none';}voiceUI();renderSeats();}
+/* rolagem da live: quem chega no meio vê os comentários e presentes desta live; cada live nova começa limpa */
+const LLOG=[];
+function llogLine(e){if(e.k==='g'){const g=GIFTS.find(x=>x.id===e.g);if(!g)return null;return h('div','gm gmgift',`<span class="gmg-art">${giftArt(g,'gmg-img')}</span><span><b>${esc(e.w||'Alguém')}</b> mandou <b>${esc(g.n)}</b>${e.to?' pra <b>'+esc(e.to)+'</b>':''} ${g.e}</span><i class="gmg-sp">✨</i>`);}
+  return h('div','gm',`<b>${esc(e.w)}:</b> ${esc(e.x)}`);}
+function llogPush(e){if(!(NET.host&&LIVE.on))return;LLOG.push(e);while(LLOG.length>50)LLOG.shift();lvFeedUI();}
+function lvFeedUI(){const f=$('#lvFeed');if(!f)return;f.innerHTML='';const L=LLOG.slice(-8);if(!L.length){f.innerHTML='<div class="lvfe">💬 Os comentários e presentes da live aparecem aqui</div>';return;}L.forEach(e=>{const d=llogLine(e);if(d)f.append(d);});f.scrollTop=f.scrollHeight;}
+function lvClear(){LLOG.length=0;roomPub({t:'lclr'});lvFeedUI();toast('🧹 Conversas da live limpas pra todo mundo');}
+function wchatGift(e){const l=$('#wChat');if(!l)return;const d=llogLine(e);if(!d)return;l.append(d);while(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight;}
 function wchatAdd(who,text){const l=$('#wChat');const d=h('div','gm',`<b>${esc(who)}:</b> ${esc(text)}`);l.append(d);while(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight;}
 function wchatSend(){const i=$('#wIn');const t=i.value.trim();if(!t||!NET.spec)return;if(!modOk(t))return;i.value='';wchatAdd('Você',t);roomPub({t:'chat',text:t,name:S.name});}
 /* ====================== BINGO DA ARENA ======================
@@ -4205,7 +4226,7 @@ async function liveToggle(){
   if(!NET.host||NET.spec){toast('Só o dono da sala abre a live');return;}
   if(LIVE.on){LIVE.on=false;LIVE.priv=false;LIVE.guests.forEach(id=>roomPub({t:'camoff',to:id}));LIVE.guests=[];livePub();if(CAM.on)camStop();liveUI();toast('🔴 Live encerrada');return;}
   if(!CAM.on)await camStart();if(!CAM.on)return;
-  LIVE.on=true;if(S.lvxd!==today()){S.lvxd=today();xpAdd(20);}livePub();liveUI();toast('🔴 Você está ao vivo! Quem estiver na sala vê seu rosto em cima do jogo');
+  LIVE.on=true;LLOG.length=0;roomPub({t:'lclr'});if(S.lvxd!==today()){S.lvxd=today();xpAdd(20);}livePub();liveUI();toast('🔴 Você está ao vivo! Quem estiver na sala vê seu rosto em cima do jogo');
 }
 function liveAsk(){if(LIVE.guests.includes(S.uid)){toast('Você já está na live');return;}
   if(LIVE.asked){toast('⏳ Pedido já enviado — espere o dono aceitar');return;}LIVE.asked=true;roomPub({t:'liveask',name:S.name});liveUI();toast('🙋 Pedido enviado — o dono precisa permitir sua câmera');}
@@ -4620,7 +4641,7 @@ function giftOpen(){
       clRpc('arena_presente',{p_gift:g.id,p_para:to||''}).then(r=>{delete b.dataset.busy;
         if(!r||!r.ok){toast(r&&r.erro==='saldo'?'Diamantes insuficientes':r&&r.erro==='rapido'?'Calma! Muitos presentes seguidos':'Não deu agora, tente de novo');if(r&&r.erro==='saldo')dirLoad(true);return;}
         S.gemJ=r.saldo_jogo|0;gemSet(r.saldo);S.giftOut=(S.giftOut||0)+1;save();const p=tg.find(x=>x.id===to);
-        roomPub({t:'gift',g:g.id,to,name:S.name,toName:p&&p.name});giftFx(g,S.name||'Você',p?p.name:'');$('#mod').classList.remove('on');}).catch(()=>{delete b.dataset.busy;toast('Não deu agora, tente de novo');});});};
+        roomPub({t:'gift',g:g.id,to,name:S.name,toName:p&&p.name});giftFx(g,S.name||'Você',p?p.name:'');{const ge={k:'g',w:S.name||'Você',g:g.id,to:p?p.name:''};if(NET.spec)wchatGift(ge);llogPush(ge);}$('#mod').classList.remove('on');}).catch(()=>{delete b.dataset.busy;toast('Não deu agora, tente de novo');});});};
   render();modal('🎁 Mandar presente',body,[{t:'Fechar'}]);
 }
 function gemShop(){shopOpen('gem');}
@@ -4634,7 +4655,7 @@ const GIFTRL=new Map();
 function onGiftMsg(o){if(o.t!=='gift')return false;const g=GIFTS.find(x=>x.id===o.g);if(!g||isBlk(o.from))return true;
   {const now=Date.now(),l=(GIFTRL.get(o.from)||[]).filter(t=>now-t<60000);if(l.length>=20)return true;l.push(now);GIFTRL.set(o.from,l);}
   if(o.to===S.uid){S.charm=(S.charm||0)+g.c;S.giftIn=(S.giftIn||0)+1;save();}
-  giftFx(g,o.name||'Alguém',o.to===S.uid?'você':(o.toName||''));return true;}
+  giftFx(g,o.name||'Alguém',o.to===S.uid?'você':(o.toName||''));const ge={k:'g',w:o.name||'Alguém',g:g.id,to:o.toName||''};if(NET.spec)wchatGift(ge);llogPush(ge);return true;}
 function giftCardUI(){const el=$('#giftCard');if(!el)return;const k=[S.gem,S.gemJ,S.charm,S.giftIn,S.giftOut].join();if(el.dataset.k===k)return;el.dataset.k=k;
   el.innerHTML=`<b class="ct">🎁 Presentes</b><div class="gf-stats"><div><b>💎 ${S.gem||0}</b><small>diamantes${S.gemJ?` · <i class="gv">💎</i> ${S.gemJ} de jogo`:''}</small></div><div><b>💝 ${S.charm||0}</b><small>pontos recebidos</small></div><div><b>${S.giftIn||0}</b><small>recebidos</small></div><div><b>${S.giftOut||0}</b><small>enviados</small></div></div>
   <small style="color:var(--mut)">Mande presentes nas partidas com amigos e na plateia (botão 🎁). Diamantes vêm da Loja e do bônus do Premium.</small>`;}
