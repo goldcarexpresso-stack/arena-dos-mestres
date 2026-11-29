@@ -1754,6 +1754,10 @@ body.lvdesk #livePane .lhalf .lnm{bottom:8px;font-size:14px}
 .wtog{display:flex;gap:8px;margin-top:12px}.wtog button{flex:1;padding:11px 6px!important;min-height:0!important;border-radius:14px!important;font-size:13px!important;font-weight:900!important;background:rgba(255,255,255,.08)!important;border:1.5px solid rgba(255,255,255,.2)!important;color:#fff!important;box-shadow:none!important}
 .wtog button.on{background:linear-gradient(180deg,#2ee59d,#0ab36b)!important;border-color:#2ee59d!important;color:#022!important}
 .mpk-note{margin-top:10px;font-size:12.5px;color:var(--mut);background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px}
+.stclk{cursor:pointer;position:relative}.stclk::after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:26px;color:var(--c);opacity:.8}
+.stul{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}.stur{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.stur .av{width:44px;height:44px;flex:0 0 auto}.stur span{flex:1;min-width:0}.stur b{display:block;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stur small{color:var(--mut);font-size:11.5px}.stur code{color:#ffd24a;font-weight:800}
+.stcp{padding:6px 9px!important;min-height:0!important;border-radius:10px!important;font-size:14px!important;box-shadow:none!important}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -4904,7 +4908,8 @@ function pubStat(){if(ROBONAV)return;
   const st=S.st=S.st||{first:Date.now(),days:[],g:{},n:0};const d=dkey(Date.now());
   if(!st.days.includes(d)){st.days.push(d);st.days=st.days.slice(-60);}if(isInstalled())st.inst=1;save();
   const md=S.mod||{};const blk=md.until&&md.until>Date.now()?{until:md.until,cat:md.cat||'',at:md.at||0}:null;
-  const pl={name:S.name,first:st.first,last:Date.now(),inst:!!st.inst,days:st.days,n:st.n||0,g:st.g||{},nb:st.nb||0,gb:st.gb||{},mt:st.mt||{},blk};
+  let ph=null;try{ph=thumbS();}catch(e){}
+  const pl={name:S.name,ph,first:st.first,last:Date.now(),inst:!!st.inst,days:st.days,n:st.n||0,g:st.g||{},nb:st.nb||0,gb:st.gb||{},mt:st.mt||{},blk};
   busPub(TOP.st+'/'+S.uid,pl,true);
   try{rkAnon('arena_estat_put',{p:{uid:S.uid,...pl}});}catch(e){}
 }
@@ -4921,10 +4926,10 @@ function statGame(id){S.xpx=(S.xpx|0)+15;const st=S.st=S.st||{first:Date.now(),d
 const STATS=new Map();let statT=null;
 const STSRV=new Map();let stSrvAt=0,stSrvOk=null;const STSENT=new Set();
 function stMerge(a,b){if(!a)return b;if(!b)return a;const mx=(x,y)=>{const o={...(x||{})};Object.entries(y||{}).forEach(([k,v])=>o[k]=Math.max(o[k]||0,v||0));return o;};
-  return {...a,...b,from:a.from||b.from,name:b.name||a.name,first:Math.min(a.first||Infinity,b.first||Infinity),last:Math.max(a.last||0,b.last||0),inst:!!(a.inst||b.inst),
+  return {...a,...b,from:a.from||b.from,name:b.name||a.name,ph:b.ph||a.ph,first:Math.min(a.first||Infinity,b.first||Infinity),last:Math.max(a.last||0,b.last||0),inst:!!(a.inst||b.inst),
     days:[...new Set([...(a.days||[]),...(b.days||[])])].sort(),n:Math.max(a.n||0,b.n||0),g:mx(a.g,b.g),nb:Math.max(a.nb||0,b.nb||0),gb:mx(a.gb,b.gb),mt:mx(a.mt,b.mt),blk:b.blk!==undefined?b.blk:a.blk};}
 const stReal=x=>(x.n||0)>0||(x.nb||0)>0||(x.days||[]).length>=2||Object.values(x.mt||{}).some(v=>v>=1)||x.inst||(x.name&&x.name!=='Jogador');
-function statAll(){const m=new Map();STSRV.forEach((v,k)=>m.set(k,{...v}));STATS.forEach((v,k)=>{if(stSrvOk&&!m.has(k)&&!stReal(v)&&now0()-(v.last||0)>36e5)return;m.set(k,stMerge(m.get(k),{...v,from:k}));});return [...m.values()];}
+function statAll(){const m=new Map();STSRV.forEach((v,k)=>m.set(k,{...v,from:v.from||k}));STATS.forEach((v,k)=>{if(stSrvOk&&!m.has(k)&&!stReal(v)&&now0()-(v.last||0)>36e5)return;m.set(k,stMerge(m.get(k),{...v,from:k}));});return [...m.values()];}
 const now0=()=>Date.now();
 async function statSrvLoad(force){if(!CL.ses)return;if(!force&&Date.now()-stSrvAt<55e3)return;stSrvAt=Date.now();
   try{const r=await clRpc('arena_estat_list',{});if(r&&r.ok&&Array.isArray(r.rows)){stSrvOk=true;STSRV.clear();r.rows.forEach(x=>STSRV.set(x.from,x));
@@ -4947,6 +4952,13 @@ function ownerTab(t){oTab=t;document.querySelectorAll('#oTabs button').forEach(b
   document.querySelectorAll('#owner .ocard').forEach(c=>c.style.display=c.dataset.tab===t?'':'none');window.scrollTo({top:0,behavior:'smooth'});}
 function ownerChips(){const el=$('#oChips');if(!el)return;const L=statAll(),now=Date.now(),td=dkey(now),pn=+(($('#oParcN')||{}).textContent||0);
   el.innerHTML=`<span>🟢 ${onlineList().length} online fora você</span><span>📅 ${L.filter(x=>(x.days||[]).includes(td)).length} hoje</span><span>👥 ${L.length} total</span>${pn?`<span class="hot2">📨 ${pn} parceria</span>`:''}`;}
+function stUserList(title,L){const td=dkey(Date.now());const body=h('div','stul');
+  if(!L.length)body.innerHTML='<div style="color:var(--mut);text-align:center;padding:10px">Ninguém ainda</div>';
+  L.slice().sort((a,b)=>(b.last||0)-(a.last||0)).forEach(x=>{const id=String(x.from||'');const r=h('div','stur');const av=h('div','av');setAv(av,x.ph||null,x.name||'Jogador','#4a1a7a',id);
+    const dl=x.last?Math.floor((Date.now()-x.last)/864e5):null;
+    r.append(av,h('span',null,`<b>${esc(x.name||'Jogador')}</b><small>ID <code>${esc(id.slice(-6).toUpperCase()||'—')}</code> · ${dl==null?'—':dl===0?'usou hoje':dl===1?'usou ontem':'usou há '+dl+' dias'}${x.inst?' · 📲 instalou':''}</small>`));
+    const cp=h('button','stcp','📋');cp.title='Copiar ID';cp.onclick=()=>{try{navigator.clipboard.writeText(id);toast('ID copiado: '+id);}catch(e){}};r.append(cp);body.append(r);});
+  modal(title+' ('+L.length+')',body,[{t:'Fechar',pri:1}]);}
 function renderStats(){ownerChips();
   const box=$('#oStats');if(!box)return;statSrvLoad();const L=statAll();const now=Date.now(),td=dkey(now);
   const act=n=>L.filter(x=>now-(x.last||0)<n*864e5).length;
@@ -4970,7 +4982,7 @@ function renderStats(){ownerChips();
   const novos7=L.filter(x=>dkey(x.first||0)>ha(7)).length,novosAntes=L.filter(x=>dkey(x.first||0)>ha(14)&&dkey(x.first||0)<=ha(7)).length;
   const nomePer={dia:'por dia (14 dias)',semana:'por semana (8 semanas)',mes:'por mês (6 meses)'}[statPer];
   const chip=(k,t)=>`<button type="button" data-per="${k}" class="${statPer===k?'on':''}">${t}</button>`;
-  box.innerHTML=`<div class="dash"><div class="stiles">${tile(L.length,'Pessoas que já abriram','#00e5ff')}${tile(inst,'Instalaram na tela inicial','#b026ff')}${tile(reais,'Jogadores de verdade (jogaram, voltaram ou ficaram 1+ min)','#f472b6')}${tile(L.filter(x=>real(x)&&ult(x)===td).length,'Jogadores de verdade hoje','#fb923c')}${tile(onlineList().length,'Online agora (fora você)','#25d366')}
+  box.innerHTML=`<div class="dash"><div class="stiles">${tile(L.length,'Pessoas que já abriram','#00e5ff')}${tile(inst,'Instalaram na tela inicial · toque pra ver','#b026ff').replace('class="stile"','class="stile stclk" data-lst="inst"')}${tile(reais,'Jogadores de verdade (jogaram, voltaram ou ficaram 1+ min)','#f472b6')}${tile(L.filter(x=>real(x)&&ult(x)===td).length,'Jogadores de verdade hoje','#fb923c')}${tile(onlineList().length,'Online agora (fora você)','#25d366')}
     ${tile(L.filter(x=>ult(x)===td).length,'Usaram hoje','#ffc23d')}${tile(act(7),'Últimos 7 dias','#ff2bd6')}${tile(act(30),'Últimos 30 dias','#7df9ff')}
     ${tile(novos7,'Novos em 7 dias ('+(novos7===novosAntes?'igual':(novos7>novosAntes?'+':'')+(novos7-novosAntes))+')','#2dd4bf')}${tile(parou,'Pararam de usar (8+ dias)','#fb923c')}
     ${tile(games,'Partidas entre pessoas','#ffe27a')}${tile(gbot,'Partidas contra robô','#7dd3fc')}${tile(games+gbot,'Partidas no total','#c77dff')}${tile(L.filter(x=>x.blk&&x.blk.until>now).length,'Bloqueados agora','#ff5a5f')}${tile(fmtMin(hojeMin),'Tempo no app hoje (sem você)','#38bdf8')}${tile(hojeU?fmtMin(hojeMin/hojeU):'0 min','Tempo médio por jogador hoje','#a3e635')}</div>
@@ -4998,6 +5010,7 @@ function renderStats(){ownerChips();
     GF.rosca($('#g-inst'),{fatias:[{nome:'Instalaram',valor:inst,cor:'#b026ff'},{nome:'Só pelo navegador',valor:L.length-inst,cor:'#475569'}],centro:'pessoas'});
   }
   box.querySelectorAll('.dash-chips button').forEach(b=>b.onclick=()=>{statPer=b.dataset.per;statSlice=-1;renderStats();});
+  box.querySelectorAll('[data-lst="inst"]').forEach(b=>b.onclick=()=>stUserList('📲 Instalaram na tela inicial',L.filter(x=>x.inst&&x.from!==S.uid).concat(L.filter(x=>x.inst&&x.from===S.uid))));
   const bl=$('#oBlk');const B=L.map((x,i)=>x).filter(x=>x.blk&&x.blk.until>now);
   bl.innerHTML=B.length?'':'<small style="color:var(--mut)">Ninguém bloqueado agora. 👍</small>';
   B.forEach(x=>{const min=Math.ceil((x.blk.until-now)/60000);const r=h('div','sl banrow',`<span><b>${esc(x.name||'Jogador')}</b><br><small style="color:#ff9aa5">${esc(x.blk.cat||'')} · falta ${min>=60?Math.ceil(min/60)+'h':min+' min'}</small></span>`);
