@@ -1751,6 +1751,8 @@ body.lvdesk #livePane .lmain{height:38px!important;min-height:0!important;max-he
 body.lvdesk #livePane .lvs{display:none}body.lvdesk #livePane{background:rgba(0,0,0,.35)}
 body.lvdesk #livePane .lhalf .lnm{bottom:8px;font-size:14px}
 .pdots{position:absolute;top:12px;right:12px;width:40px;height:40px;padding:0!important;min-height:0!important;border-radius:50%!important;font-size:24px!important;font-weight:900!important;line-height:1;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.25)!important;color:#fff!important;box-shadow:none!important}
+.wtog{display:flex;gap:8px;margin-top:12px}.wtog button{flex:1;padding:11px 6px!important;min-height:0!important;border-radius:14px!important;font-size:13px!important;font-weight:900!important;background:rgba(255,255,255,.08)!important;border:1.5px solid rgba(255,255,255,.2)!important;color:#fff!important;box-shadow:none!important}
+.wtog button.on{background:linear-gradient(180deg,#2ee59d,#0ab36b)!important;border-color:#2ee59d!important;color:#022!important}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -3734,6 +3736,7 @@ function renderRoom(){
     <div class="rmact2"><a class="rmp rmw" href="https://wa.me/?text=${encodeURIComponent(msg+link)}" target="_blank" rel="noopener"><b>💬</b>WhatsApp</a><button class="rmp" id="cpL"><b>🔗</b>Copiar</button><button class="rmp" id="invOn"><b>🟢</b>Chamar</button></div>
     ${LIVE.on?`<div class="lvtools"><button id="fxOpen"><i>✨</i><span>Efeitos</span></button><button id="fxWait" class="${FX.wait?'on':''}"><i>${FX.wait?'▶️':'⏸️'}</i><span>${FX.wait?'Voltar':'Espera'}</span></button><button id="${LIVE.priv?'pvOff':'pvOn'}" class="${LIVE.priv?'on':''} ${!LIVE.priv&&!canPrivLive()?'lock':''}"><i>${LIVE.priv?'🌍':'🔒'}</i><span>${LIVE.priv?'Abrir':'Privada'}</span></button><button id="lvRoom" class="end"><i>⏹️</i><span>Encerrar</span></button></div>
       ${LIVE.priv?`<div class="pvbox"><div><small>🔒 LIVE PRIVADA · código</small><b>${LIVE.code}</b></div><button id="pvShare">📤 Mandar código</button></div>`:''}
+      ${FX.wait?`<div class="wtog"><button id="wMicT" class="${FX.wMic!==false?'on':''}">${FX.wMic!==false?'🎙️ Som ao vivo: ligado':'🔇 Som ao vivo: desligado'}</button><button id="wMusT" class="${FX.wMus?'on':''}">${FX.wMus?'🎵 Música: tocando':'🎵 Música de fundo'}</button></div>`:''}
       <div class="lvfh"><b>💬 Conversas da live</b><button id="lvClr">🧹 Limpar</button></div><div id="lvFeed" class="lvfeed"></div><small class="rmhint">🔴 Você está ao vivo em "Lives nos jogos" · seus convites avisam que é live</small>`
     :`<button id="lvRoom" class="rmlive"><i>🎥</i> Fazer live enquanto espera</button>`}</div>`:''}
     <div class="lbl">Jogadores na sala (${NET.players.length}/${NET.max})</div><div id="rl"></div>`;
@@ -3752,7 +3755,9 @@ function renderRoom(){
   const fxo=body.querySelector('#fxOpen');if(fxo)fxo.onclick=fxSheet;
   const lvc=body.querySelector('#lvClr');if(lvc)lvc.onclick=()=>modal('🧹 Limpar conversas da live?','Some a rolagem de comentários e presentes pra todo mundo que está assistindo.',[{t:'Cancelar'},{t:'🧹 Limpar',pri:1,f:()=>{lvClear();setTimeout(renderRoom,50);}}]);
   setTimeout(lvFeedUI,0);
-  const fxw=body.querySelector('#fxWait');if(fxw)fxw.onclick=()=>{if(!CAM.on||!CAM.stream){toast('📷 Ligue a câmera pra usar a tela de espera');return;}FX.wait=!FX.wait;fxApply();renderRoom();toast(FX.wait?'⏸️ Tela de espera no ar':'▶️ Câmera de volta');};
+  const fxw=body.querySelector('#fxWait');if(fxw)fxw.onclick=()=>{if(!CAM.on||!CAM.stream){toast('📷 Ligue a câmera pra usar a tela de espera');return;}FX.wait=!FX.wait;fxApply();waitAudio();renderRoom();toast(FX.wait?'⏸️ Tela de espera no ar':'▶️ Câmera de volta');};
+  const wmi=body.querySelector('#wMicT');if(wmi)wmi.onclick=()=>{FX.wMic=FX.wMic===false;waitAudio();renderRoom();toast(FX.wMic!==false?'🎙️ Som ao vivo ligado':'🔇 Som ao vivo desligado');};
+  const wmu=body.querySelector('#wMusT');if(wmu)wmu.onclick=async()=>{FX.wMus=!FX.wMus;await waitAudio();renderRoom();toast(FX.wMus?'🎵 Música de fundo tocando pra quem assiste':'🎵 Música desligada');};
   roomCamUI();
   const pvo=body.querySelector('#pvOn');if(pvo)pvo.onclick=()=>{if(!canPrivLive()){modal('🔒 Live privada',`Libera no <b>nível 5 (Desafiante)</b> ou com <b>👑 Premium</b>.<br><br>Você está no nível ${myLv()} — faltam ${Math.max(0,lvT(5)-xpOf())} XP. Vitória vale +30 XP.`,[{t:'👑 Ver Premium',pri:1,f:()=>{go('wallet');setTimeout(()=>shopOpen('prem'),200);}},{t:'Voltar à sala',f:renderRoom}]);return;}
     LIVE.priv=true;LIVE.code=String(Math.floor(1000+Math.random()*9000));presence();renderRoom();toast('🔒 Live privada — só entra quem tiver o código');};
@@ -4309,12 +4314,30 @@ function cleanMic(raw){try{const AC=window.AudioContext||window.webkitAudioConte
   const pr=ac.createBiquadFilter();pr.type='peaking';pr.frequency.value=3000;pr.Q.value=1;pr.gain.value=3;
   const cp=ac.createDynamicsCompressor();cp.threshold.value=-26;cp.knee.value=12;cp.ratio.value=4;cp.attack.value=.004;cp.release.value=.2;
   const gate=ac.createGain();gate.gain.value=1;const an=ac.createAnalyser();an.fftSize=1024;const buf=new Float32Array(an.fftSize);
-  src.connect(hp);hp.connect(lp);lp.connect(pr);pr.connect(cp);cp.connect(gate);cp.connect(an);const dst=ac.createMediaStreamDestination();gate.connect(dst);
+  const micG=ac.createGain();micG.gain.value=1;src.connect(micG);micG.connect(hp);hp.connect(lp);lp.connect(pr);pr.connect(cp);cp.connect(gate);cp.connect(an);const dst=ac.createMediaStreamDestination();gate.connect(dst);
   let open=0;const iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let r=0;for(let i=0;i<buf.length;i++)r+=buf[i]*buf[i];r=Math.sqrt(r/buf.length);const db=20*Math.log10(r+1e-9);
     if(db>-52)open=Date.now();const want=Date.now()-open<350?1:.06;gate.gain.setTargetAtTime(want,ac.currentTime,want>.5?.01:.12);},40);
-  const out=dst.stream;out.__raw=raw;out.__stop=()=>{clearInterval(iv);try{ac.close();}catch(e){}raw.getTracks().forEach(t=>t.stop());};
+  const out=dst.stream;out.__ac=ac;out.__dst=dst;out.__micG=micG;out.__raw=raw;out.__stop=()=>{clearInterval(iv);try{ac.close();}catch(e){}raw.getTracks().forEach(t=>t.stop());};
   if(ac.state==='suspended')ac.resume().catch(()=>{});return out;}catch(e){return raw;}}
-function stopMic(st){if(!st)return;if(st.__stop)st.__stop();st.getTracks().forEach(t=>t.stop());}
+/* tela de espera: som ao vivo liga/desliga e música de fundo pra quem assiste */
+const WMUS={iv:0,g:null,i:0};
+function waitMicSet(on){const st=VOICE.stream;if(st&&st.__micG)try{st.__micG.gain.setTargetAtTime(on?1:0,st.__ac.currentTime,.05);}catch(e){}}
+function bgMusic(on){const st=VOICE.stream;clearInterval(WMUS.iv);WMUS.iv=0;if(WMUS.g){try{WMUS.g.gain.setTargetAtTime(0,WMUS.g.context.currentTime,.3);const g=WMUS.g;setTimeout(()=>{try{g.disconnect();}catch(e){}},900);}catch(e){}WMUS.g=null;}
+  if(!on||!st||!st.__ac)return;const ac=st.__ac;const g=ac.createGain();g.gain.value=0;g.gain.setTargetAtTime(.22,ac.currentTime,.6);const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;g.connect(lp);lp.connect(st.__dst);
+  const mon=ac.createGain();mon.gain.value=.25;lp.connect(mon);mon.connect(ac.destination);WMUS.g=g;
+  const CH=[[57,60,64,67],[53,57,60,64],[55,59,62,65],[52,55,59,64]],F=n=>440*Math.pow(2,(n-69)/12),beat=60/78;
+  const tone=(f,t,d,type,v)=>{const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.03);e.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(e);e.connect(g);o.start(t);o.stop(t+d+.05);};
+  const hat=t=>{const b=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const n=ac.createBufferSource(),f=ac.createBiquadFilter(),e=ac.createGain();n.buffer=b;f.type='highpass';f.frequency.value=7000;e.gain.value=.05;n.connect(f);f.connect(e);e.connect(g);n.start(t);};
+  const step=()=>{const t=ac.currentTime+.08,i=WMUS.i++,c=CH[Math.floor(i/8)%4],k=i%8;
+    if(k===0)c.forEach(n=>tone(F(n),t,beat*7.5,'sine',.05));
+    if(k%4===0)tone(F(c[0]-24),t,beat*1.8,'triangle',.18);
+    if(k%2===1)hat(t);
+    if(k===2||k===5||k===7)tone(F(c[(k+i)%4]+12),t,beat*.9,'triangle',.06);};
+  step();WMUS.iv=setInterval(step,beat*1000);}
+async function waitAudio(){if(!FX.wait){bgMusic(false);waitMicSet(true);return;}
+  if((FX.wMus)&&!VOICE.stream){await toggleMic();}if(VOICE.stream&&FX.wMus&&!VOICE.on){VOICE.on=true;VOICE.stream.getAudioTracks().forEach(t=>t.enabled=true);voiceUI();}
+  waitMicSet(FX.wMic!==false);bgMusic(!!FX.wMus);}
+function stopMic(st){if(!st)return;try{bgMusic(false);}catch(e){}if(st.__stop)st.__stop();st.getTracks().forEach(t=>t.stop());}
 async function toggleMic(){
   if(!VOICE.stream){
     await fetchIce();
@@ -4605,7 +4628,7 @@ function fxSheet(){let el=document.getElementById('fxSheet');if(el){el.remove();
     el.querySelector('.fxbel').onclick=()=>{FX.bel=!FX.bel;fxApply();draw();};
     el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FX.f=b.dataset.f;fxApply();draw();});
     el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{FX.st=b.dataset.s;FX.parts=[];fxApply();draw();});
-    el.querySelector('.fxgo').onclick=()=>{FX.wait=!FX.wait;fxApply();draw();renderRoom();toast(FX.wait?'⏸️ Tela de espera no ar':'▶️ Câmera de volta');};
+    el.querySelector('.fxgo').onclick=()=>{FX.wait=!FX.wait;fxApply();waitAudio();draw();renderRoom();toast(FX.wait?'⏸️ Tela de espera no ar':'▶️ Câmera de volta');};
     el.querySelector('.fxpick').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
       S.lvWait=cv.toDataURL('image/jpeg',.8);try{save();}catch(e){}FX.img=null;draw();toast('Foto da tela de espera escolhida');};im.src=r.result;};r.readAsDataURL(f);};inp.click();};};
   draw();}
