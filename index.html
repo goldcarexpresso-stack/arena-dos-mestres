@@ -2279,7 +2279,7 @@ const prize=st=>st*2-Math.round(st*2*FEE);
 const _q=new URLSearchParams(location.search),SK=(_q.get('local')==='1'&&_q.get('u'))?'_'+_q.get('u'):'';
 let S={name:'Jogador',photo:null,bal:0,hist:[],w:0,l:0};
 try{const s=JSON.parse(localStorage.getItem('arena_v1'+SK));if(s)S=Object.assign(S,s);}catch(e){}
-function save(){try{localStorage.setItem('arena_v1'+SK,JSON.stringify(S));}catch(e){}if(window.cloudQ)window.cloudQ();}
+function save(){if(window.__SAIU)return;try{localStorage.setItem('arena_v1'+SK,JSON.stringify(S));}catch(e){}if(window.cloudQ)window.cloudQ();}
 function addHist(t,v){S.hist.unshift({t,v,ts:Date.now(),d:new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})});S.hist=S.hist.slice(0,60);save();}
 /* histórico é só representação: guarda no máximo 40 linhas e oferece limpar quando vira o mês */
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -4826,10 +4826,10 @@ function rulesGate(next){
 /* ========== CONVERSAS (tipo WhatsApp) ========== */
 let CH={};try{CH=JSON.parse(localStorage.getItem('arena_chats'+SK))||{};}catch(e){CH={};}
 const serCH=()=>JSON.stringify(CH,(k,v)=>k==='msgs'&&Array.isArray(v)?v.filter(x=>!x.eph):v);
-function saveCH(){try{localStorage.setItem('arena_chats'+SK,serCH());}catch(e){
+function saveCH(){try{(window.__SAIU||localStorage.setItem('arena_chats'+SK,serCH()));}catch(e){
   // memória cheia: tira fotos antigas e tenta de novo
   Object.values(CH).forEach(c=>c.msgs.slice(0,-10).forEach(m=>{if(m.img){m.img=null;m.text=m.text||'📷 Foto';}}));
-  try{localStorage.setItem('arena_chats'+SK,serCH());}catch(e2){}}}
+  try{(window.__SAIU||localStorage.setItem('arena_chats'+SK,serCH()));}catch(e2){}}}
 let CUR=null;
 const mid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const hhmm=ts=>new Date(ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -7249,6 +7249,18 @@ repCardUI();
 /* ========== CONTA NA NUVEM (Supabase, schema arena) ========== */
 const SB={url:'https://axvmtjxjcepymkyaquol.supabase.co',key:'sb_publishable_pGU6dHjB-rfIEpMOmkW9Nw_UFjGAKaM'};
 const CLK='arena_auth'+SK;
+/* sair da conta: salva na nuvem e apaga TUDO da conta neste aparelho (a próxima conta começa do zero) */
+async function sairLimpo(){toast('Saindo e limpando o aparelho…');
+  try{await Promise.race([cloudPush(),new Promise(r=>setTimeout(r,4000))]);}catch(e){}
+  try{if(LIVE&&LIVE.on)await liveToggle();}catch(e){}try{camStop();}catch(e){}
+  try{if(NET.on&&NET.room)roomPub({t:'bye'});busPub(TOP.lobby,{t:'off'});onOff();}catch(e){}
+  try{clearInterval(window.__stT);}catch(e){}
+  window.__SAIU=1;CL.ses=null;
+  const keep=/^(arena_sfx|arena_instoff|arena_instnudge|adm_adsnd2|adm_bimg)$/;
+  try{Object.keys(localStorage).filter(k=>/^(arena|adm)/.test(k)&&!keep.test(k)).forEach(k=>localStorage.removeItem(k));}catch(e){}
+  try{sessionStorage.clear();}catch(e){}
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>!/^arena-v/.test(k)).map(k=>caches.delete(k)));}}catch(e){}
+  setTimeout(()=>location.replace(location.pathname),700);}
 let CL={ses:null,t:null,busy:false,last:null,err:null};
 try{CL.ses=JSON.parse(localStorage.getItem(CLK)||'null');}catch(e){}
 function clSave(){try{if(CL.ses)localStorage.setItem(CLK,JSON.stringify(CL.ses));else localStorage.removeItem(CLK);}catch(e){}}
@@ -7295,7 +7307,7 @@ function cloudUI(){const el=$('#cloudCard');if(!el)return;
   if(CL.ses){el.innerHTML=`<b class="ct">☁️ Conta salva na nuvem</b><div style="color:var(--mut);font-size:13px;margin:6px 0 10px">Conectado como <b style="color:var(--txt)">${esc(CL.ses.email)}</b><br>${CL.err?'⚠️ '+esc(CL.err):CL.last?'Última vez salvo: '+new Date(CL.last).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Saldo, acessórios e perfil são salvos sozinhos.'}</div>
       <div class="row"><button id="clNow" class="pri">☁️ Salvar agora</button><button id="clOut">Sair da conta</button></div>`;
     el.querySelector('#clNow').onclick=async()=>{await cloudPush();toast(CL.err?CL.err:'Salvo na nuvem ✅');};
-    el.querySelector('#clOut').onclick=()=>modal('Sair da conta?','Seu progresso continua salvo na nuvem. Neste celular o jogo para de salvar lá até você entrar de novo.',[{t:'Cancelar'},{t:'Sair',pri:1,f:async()=>{await cloudPush();CL.ses=null;clSave();cloudUI();toast('Você saiu da conta');}}]);
+    el.querySelector('#clOut').onclick=()=>modal('Sair da conta?','Seu progresso fica salvo na nuvem. Este aparelho fica <b>limpo</b>: sem nome, saldo, conversas nem nada da conta. Pra voltar, é só entrar de novo com e-mail e senha.',[{t:'Cancelar'},{t:'Sair',pri:1,f:async()=>{await sairLimpo();}}]);
     return;}
   el.innerHTML=`<b class="ct">☁️ Salve sua conta</b><div style="color:var(--mut);font-size:13px;margin:6px 0 10px">Entre com e-mail e senha pra não perder saldo, acessórios e perfil se trocar de celular.</div>
     <input type="email" id="clEm" placeholder="Seu e-mail" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false"><div style="position:relative;margin-top:8px"><input type="password" id="clPw" placeholder="Senha (mínimo 6)" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="padding-right:52px"><button type="button" id="clEye" aria-label="Ver senha" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;padding:6px">👁️</button></div>
