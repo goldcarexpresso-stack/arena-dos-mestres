@@ -1707,6 +1707,19 @@ body:has(#roomCam) .nav,body:has(#roomCam) .ajuda-flutuante{visibility:hidden}
   #roomCam.hasg .rcgt{width:auto}
   #roomCam.hasg::after{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,transparent 16%)}
 }
+#liveQ{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:9998;width:min(340px,calc(100vw - 20px));border-radius:18px;background:linear-gradient(160deg,rgba(60,20,120,.96),rgba(20,8,48,.97));border:2px solid #ff5ac8;box-shadow:0 12px 40px #000c,0 0 24px #ff5ac855;overflow:hidden;animation:lqin .3s ease}
+@keyframes lqin{from{transform:translateY(-20px);opacity:0}}
+#liveQ .lqh{width:100%;display:flex;align-items:center;gap:8px;padding:11px 14px!important;background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;font-size:14px!important;font-weight:900!important;min-height:0!important;text-align:left}
+#liveQ .lqh b{background:#ff2d55;border-radius:999px;padding:1px 9px;font-size:13px}#liveQ .lqh i{margin-left:auto;font-style:normal}
+.lqdot{width:9px;height:9px;border-radius:50%;background:#ff2d55;box-shadow:0 0 0 0 #ff2d55;animation:lqp 1.4s infinite}@keyframes lqp{70%{box-shadow:0 0 0 9px #ff2d5500}}
+#liveQ .lql{max-height:50vh;overflow:auto;padding:0 10px 10px}
+.lqfull{font-size:12px;font-weight:800;color:#ff8a9e;padding:2px 4px 8px}.lqfull.ok{color:#7CFFB2}
+.lqr{display:flex;align-items:center;gap:9px;padding:8px;border-radius:14px;background:rgba(255,255,255,.07);margin-bottom:6px}
+.lqn{font-size:11px;font-weight:900;color:#ffd24a;width:20px}
+.lqa{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #ffd24a;flex:0 0 auto}.lqi{display:grid;place-items:center;background:linear-gradient(145deg,#7b3fe4,#3a1478);color:#fff;font-weight:900;font-size:18px}
+.lqm{flex:1;min-width:0}.lqm b{display:block;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lqm small{color:var(--mut);font-size:11px}
+.lqr button{padding:8px 10px!important;min-height:0!important;border-radius:12px!important;font-size:13px!important;font-weight:900!important;box-shadow:none!important}
+.lqr .lqno{background:rgba(255,255,255,.1)!important;border:0!important;color:#fff!important}.lqr .lqok{background:linear-gradient(180deg,#2ee59d,#0ab36b)!important;border:0!important;color:#022!important}.lqr .lqok.off{filter:grayscale(1);opacity:.5}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -4246,33 +4259,42 @@ async function liveToggle(){
   LIVE.on=true;LLOG.length=0;roomPub({t:'lclr'});if(S.lvxd!==today()){S.lvxd=today();xpAdd(20);}livePub();liveUI();toast('🔴 Você está ao vivo! Quem estiver na sala vê seu rosto em cima do jogo');
 }
 function liveAsk(){if(LIVE.guests.includes(S.uid)){toast('Você já está na live');return;}
-  if(LIVE.asked){toast('⏳ Pedido já enviado — espere o dono aceitar');return;}LIVE.asked=true;roomPub({t:'liveask',name:S.name});liveUI();toast('🙋 Pedido enviado — o dono precisa permitir sua câmera');}
+  if(LIVE.asked){toast('⏳ Pedido já enviado — espere o dono aceitar');return;}LIVE.asked=true;roomPub({t:'liveask',name:S.name,photo:thumbS()||thumb()});liveUI();toast('🙋 Você entrou na fila — o dono escolhe quem entra');}
 function liveKick(id){if(!NET.host)return;LIVE.guests=LIVE.guests.filter(x=>x!==id);roomPub({t:'camoff',to:id});livePub();liveUI();}
-function liveReqShow(id,nm){
-  let box=$('#liveReq');if(!box){box=h('div');box.id='liveReq';document.body.append(box);}
-  if(box.querySelector('[data-id="'+id+'"]'))return;
-  const c=h('div','lrq');c.dataset.id=id;
-  c.innerHTML=`<div style="font-size:30px">🙋📷</div><b>${esc(nm)} quer abrir a câmera</b><p>${LIVE.on?'Ele vai aparecer na sua live com câmera e voz.':'Sua live abre e ele aparece com câmera e voz.'}</p><div class="lrqb"><button class="lrqno">Recusar</button><button class="lrqok">✅ Permitir ${esc(nm)}</button></div><div class="lrqt"><i></i></div>`;
-  const close=()=>{clearTimeout(c._t);c.remove();if(!box.children.length)box.remove();};
-  c.querySelector('.lrqno').onclick=()=>{close();roomPub({t:'liveno',to:id});};
-  c.querySelector('.lrqok').onclick=async()=>{close();if(!LIVE.on){await liveToggle();if(!LIVE.on)return;}
-    if(LIVE.guests.includes(id))return;if(LIVE.guests.length>=liveMax()){toast('A live já está cheia');roomPub({t:'liveno',to:id,full:1});return;}
-    LIVE.guests.push(id);livePub();roomPub({t:'camok',to:id});liveUI();toast('✅ '+nm+' entrou na live');};
-  c._t=setTimeout(()=>{close();roomPub({t:'liveno',to:id});},30000);
-  box.append(c);
-  try{if(navigator.vibrate)navigator.vibrate([200,100,200,100,300]);}catch(e){}
-  try{const ac=new (window.AudioContext||window.webkitAudioContext)();[0,.18,.36].forEach((t,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=[880,1100,1320][i];g.gain.setValueAtTime(.18,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.16);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.17);});setTimeout(()=>ac.close(),1200);}catch(e){}
-}
+/* fila de quem pediu pra entrar na live: o dono vê foto e nome e escolhe */
+const LQ=new Map();let LQOPEN=true;
+function liveReqShow(id,nm,photo){const sp=(NET.specs||[]).find(x=>x.id===id);const isNew=!LQ.has(id);
+  LQ.set(id,{id,name:nm,photo:photo||(sp&&sp.photo)||null,t:(LQ.get(id)||{}).t||Date.now()});LQOPEN=true;lqUI();
+  if(isNew){toast('🙋 '+nm+' entrou na fila da live');try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}
+    try{const ac=sfxAC();if(ac&&SFX.on)[880,1100,1320].forEach((f,i)=>sfxT(f,ac.currentTime+i*.14,.14,'sine',.12));}catch(e){}}}
+function lqDel(id){LQ.delete(id);lqUI();}
+async function lqOk(id){const q=LQ.get(id);if(!q)return;if(LIVE.guests.length>=liveMax()){toast('🙅 A live já tem '+liveMax()+' convidados — tire alguém (✕) pra liberar lugar');return;}
+  lqDel(id);if(!LIVE.on){await liveToggle();if(!LIVE.on)return;}if(LIVE.guests.includes(id))return;
+  LIVE.guests.push(id);livePub();roomPub({t:'camok',to:id});liveUI();try{roomCamUI();}catch(e){}toast('✅ '+q.name+' entrou na live');}
+function lqNo(id){lqDel(id);roomPub({t:'liveno',to:id});}
+function lqUI(){let el=$('#liveQ');for(const k of LQ.keys())if(!NET.on||!NET.host||(!(NET.specs||[]).some(x=>x.id===k)&&!(NET.players||[]).some(x=>x.id===k)))LQ.delete(k);
+  if(!LQ.size||!NET.host){if(el)el.remove();return;}
+  if(!el){el=h('div');el.id='liveQ';document.body.append(el);}
+  const L=[...LQ.values()].sort((a,b)=>a.t-b.t),full=LIVE.guests.length>=liveMax();
+  el.className=LQOPEN?'open':'';
+  el.innerHTML=`<button class="lqh"><span class="lqdot"></span>🙋 Fila pra entrar na live <b>${L.length}</b><i>${LQOPEN?'▾':'▸'}</i></button>
+   ${LQOPEN?`<div class="lql">${full?`<div class="lqfull">Live cheia (${liveMax()}/${liveMax()}) — tire alguém pra aceitar</div>`:`<div class="lqfull ok">${liveMax()-LIVE.guests.length} lugar(es) livre(s) na live</div>`}
+   ${L.map((q,i)=>`<div class="lqr"><span class="lqn">${i+1}º</span>${q.photo?`<img class="lqa" src="${esc(q.photo)}" alt="">`:`<span class="lqa lqi">${esc((q.name||'?').trim()[0]||'?').toUpperCase()}</span>`}<span class="lqm"><b>${esc(q.name)}</b><small>${Date.now()-q.t<60000?'pediu agora':'esperando há '+Math.round((Date.now()-q.t)/60000)+' min'}</small></span><button class="lqno" data-no="${esc(q.id)}">✕</button><button class="lqok ${full?'off':''}" data-ok="${esc(q.id)}">✅ Aceitar</button></div>`).join('')}</div>`:''}`;
+  el.querySelector('.lqh').onclick=()=>{LQOPEN=!LQOPEN;lqUI();};
+  el.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>lqOk(b.dataset.ok));
+  el.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>lqNo(b.dataset.no));}
+setInterval(()=>{if(LQ.size||$('#liveQ'))lqUI();},5000);
+
 function onLiveMsg(o){
   const fromHost=o.from===liveHostId();
   if(o.t==='live'){if(!fromHost&&!(NET.spec&&!NET.players.length))return true;const was=LIVE.on;LIVE.on=!!o.on;LIVE.guests=Array.isArray(o.guests)?o.guests.slice(0,liveMax()):[];
     if(!LIVE.guests.includes(S.uid)&&!NET.host&&CAM.on&&NET.spec)camStop();if(!LIVE.on){LIVE.asked=false;LIVE.full=false;}
     if(LIVE.on&&!was&&!NET.host)toast('🔴 O dono da sala abriu uma live!');liveUI();return true;}
   if(o.t==='liveask'){if(!NET.host||NET.spec)return true;const nm=o.name||'Visitante';
-    if(LIVE.on&&LIVE.guests.length>=liveMax()){roomPub({t:'liveno',to:o.from,full:1});toast(nm+' pediu pra abrir a câmera, mas a live já tem '+liveMax()+' convidados');return true;}
-    liveReqShow(o.from,nm);return true;}
-  if(o.t==='liveno'){if(o.to!==S.uid||!fromHost)return true;LIVE.asked=false;liveUI();toast(o.full?'A live já está cheia (2 convidados)':'O dono da live não aceitou agora');return true;}
-  if(o.t==='liveleave'){if(NET.host&&LIVE.guests.includes(o.from)){LIVE.guests=LIVE.guests.filter(x=>x!==o.from);livePub();liveUI();}return true;}
+    liveReqShow(o.from,nm,o.photo);return true;}
+  if(o.t==='liveunask'){if(NET.host)lqDel(o.from);return true;}
+  if(o.t==='liveno'){if(o.to!==S.uid||!fromHost)return true;LIVE.asked=false;liveUI();toast(o.full?'A live está cheia agora':'O dono da live não aceitou agora');return true;}
+  if(o.t==='liveleave'){if(NET.host)lqDel(o.from);if(NET.host&&LIVE.guests.includes(o.from)){LIVE.guests=LIVE.guests.filter(x=>x!==o.from);livePub();liveUI();}return true;}
   return false;}
 function liveOpp(){const host=liveHostId();if(!NET.players||NET.players.length!==2)return null;const o=NET.players.find(p=>p.id!==host);return o?o.id:null;}
 function liveDuo(L,host,opp,full){const d=h('div','lduo');[host,opp].forEach(id=>{const v=L.find(x=>x.id===id);const half=h('div','lhalf');
