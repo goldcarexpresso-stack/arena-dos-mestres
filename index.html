@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Arena dos Mestres">
 <meta property="og:title" content="Arena dos Mestres">
-<meta property="og:description" content="Dominó, truco, dama, sinuca e mais 15 jogos grátis. Jogue com os amigos, faça live e suba no ranking!">
+<meta property="og:description" content="Dominó, truco, dama, sinuca, corrida, nave e mais 17 jogos grátis. Jogue com os amigos, faça live e suba no ranking!">
 <meta property="og:url" content="https://arena-dos-mestres.vercel.app/">
 <meta property="og:image" content="https://arena-dos-mestres.vercel.app/og-mascote.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -1636,6 +1636,36 @@ body[data-sc="match"]::before,body[data-sc="watch"]::before{background:linear-gr
 .nvbomb{padding:13px 18px;border-radius:16px;border:0;font-size:16px;font-weight:900;color:#1a0d00;background:linear-gradient(180deg,#ffb36b,#ff6a00);box-shadow:0 5px 0 #a33f00,0 0 18px #ff6a0066}
 .nvbomb:active{transform:translateY(3px)}.nvbomb:disabled{filter:grayscale(1) brightness(.6);box-shadow:none}
 .gpill.gnew{background:linear-gradient(90deg,#2ee59d,#0ab36b)!important;color:#022!important;box-shadow:0 0 14px #2ee59d99!important}
+.rmui.lvon{margin-top:4px}
+.rmact2{display:flex;gap:7px;margin-top:8px}
+.rmp{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 4px!important;min-height:0!important;border-radius:999px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;font-size:13px!important;font-weight:800!important;text-decoration:none;box-shadow:none!important}
+.rmp b{font-size:15px}.rmp.rmw{background:linear-gradient(180deg,#2bd46b,#139c48)!important;border-color:#2bd46b!important}.rmp:active{transform:scale(.94)}
+.lvtools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.lvtools button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:#fff!important;font-size:11.5px!important;font-weight:800!important;min-height:0!important}
+.lvtools i{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;font-style:normal;font-size:22px;background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.18);box-shadow:0 6px 16px #0006}
+.lvtools #fxOpen i{background:linear-gradient(145deg,#ff5ac8,#8a2be2);border-color:#ffb3ec;box-shadow:0 0 16px #ff5ac866}
+.lvtools button.on i{background:linear-gradient(145deg,#ffd24a,#ff9f1a);border-color:#fff3b0}
+.lvtools button.end i{background:rgba(255,45,85,.18);border-color:#ff2d55}
+.lvtools button.lock{opacity:.55}
+.invlv{display:inline-block;background:#ff2d55;color:#fff;font-weight:900;font-size:12px;padding:3px 10px;border-radius:8px;margin-bottom:6px;animation:lvbl 1.4s ease-in-out infinite}
+#roomCam.nomir .vfg.mir{transform:none}#roomCam.nomir .vbg.mir{transform:scale(1.15)}
+#fxSheet{position:fixed;left:0;right:0;bottom:0;z-index:1200;max-height:72vh;overflow:auto;background:linear-gradient(180deg,rgba(32,16,70,.97),rgba(14,8,36,.99));border-top:2px solid #ff5ac8;border-radius:24px 24px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px #000a;animation:fxup .25s ease-out}
+@keyframes fxup{from{transform:translateY(100%)}to{transform:none}}
+.fxh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.fxh b{font-size:17px;color:#fff}.fxx{width:36px;height:36px;border-radius:50%!important;padding:0!important;background:rgba(255,255,255,.1)!important;border:0!important;color:#fff!important;min-height:0!important}
+.fxbel{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px!important;border-radius:16px!important;background:rgba(255,255,255,.06)!important;border:1.5px solid rgba(255,255,255,.14)!important;color:#fff!important;text-align:left;min-height:0!important}
+.fxbel i{font-style:normal;font-size:26px}.fxbel span{flex:1}.fxbel b{display:block;font-size:14px}.fxbel small{color:var(--mut);font-size:12px}.fxbel em{font-style:normal;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;background:#ffffff18}
+.fxbel.on{border-color:#ff5ac8!important;background:rgba(255,90,200,.12)!important}.fxbel.on em{background:#ff5ac8;color:#fff}
+.fxl{margin:14px 0 8px;font-weight:900;color:#ffd24a;font-size:13px}
+.fxrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.fxrow::-webkit-scrollbar{display:none}
+.fxc{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;background:none!important;border:0!important;padding:0!important;color:#ddd!important;font-size:11.5px!important;font-weight:700!important;min-height:0!important;box-shadow:none!important}
+.fxc i{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;font-style:normal;font-size:26px;border:2px solid transparent;background:#ffffff12}
+.fxc.on{color:#fff!important}.fxc.on i{border-color:#ff5ac8;box-shadow:0 0 14px #ff5ac888}
+.fxsw{background:radial-gradient(circle at 40% 35%,#f4c7a1,#b97a56 55%,#3b2a4a)!important}
+.fx-rosado{filter:saturate(1.15) sepia(.12) hue-rotate(-12deg) brightness(1.05)}.fx-quente{filter:sepia(.25) saturate(1.3)}.fx-frio{filter:saturate(.9) hue-rotate(15deg)}.fx-vintage{filter:sepia(.55) contrast(1.1)}.fx-pb{filter:grayscale(1) contrast(1.15)}.fx-neon{filter:saturate(1.9) hue-rotate(-20deg)}.fx-brilho{filter:brightness(1.2)}.fx-drama{filter:contrast(1.35) saturate(1.2)}
+.fxwait{display:flex;gap:12px;align-items:center}.fxwait img{width:64px;height:84px;object-fit:cover;border-radius:12px;border:2px solid #ffd24a}.fxwait small{display:block;color:var(--mut);font-size:12px;margin-bottom:8px}
+.fxpick{padding:8px 14px!important;border-radius:999px!important;font-size:13px!important;min-height:0!important}
+.fxgo{width:100%;margin-top:12px;padding:13px!important;border-radius:16px!important;font-weight:900!important;font-size:15px!important;background:linear-gradient(90deg,#ffd24a,#ff9f1a)!important;color:#2a0a3a!important;border:0!important}
+.fxgo.on{background:linear-gradient(90deg,#2ee59d,#0ab36b)!important}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -3474,7 +3504,7 @@ function pickGameAndInvite(p){
     sendInvite(p);};row.append(b);});
   body.append(row);modal('Convidar jogador',body,[{t:'Cancelar'}]);
 }
-function sendInvite(p){busPub(TOP.user(p.id),{t:'inv',room:NET.room,game:NET.game.id,duo:NET.game.duo?1:0,name:S.name});toast('Convite enviado pra '+p.name);}
+function sendInvite(p){busPub(TOP.user(p.id),{t:'inv',room:NET.room,game:NET.game.id,duo:NET.game.duo?1:0,name:S.name,lv:LIVE.on?1:0});toast('Convite enviado pra '+p.name);}
 /* ========== AMIGOS ========== */
 const isFr=id=>!!(S.fr&&S.fr[id]);const frSent=id=>!!(S.frOut&&S.frOut[id]);
 const smallPic=u=>u&&String(u).length<30000?u:null;
@@ -3551,7 +3581,7 @@ function onPersonal(o){
   if(o.t==='inv'){
     const g=gameOf(o.game,o.duo?'dupla':'');if(!g)return;
     if(NET.on&&NET.started){busPub(TOP.user(o.from),{t:'busy',name:S.name});return;}
-    modal('🎮 Convite pra jogar!',`<b style="color:var(--txt)">${esc(o.name||'Alguém')}</b> te chamou pra jogar <b style="color:var(--txt)">${g.name}</b>.`,
+    modal(o.lv?'🔴 Convite de quem está AO VIVO!':'🎮 Convite pra jogar!',o.lv?`<span class="invlv">● AO VIVO</span><br><b style="color:var(--txt)">${esc(o.name||'Alguém')}</b> está fazendo live e te chamou pra jogar <b style="color:var(--txt)">${g.name}</b>. Entra pra jogar ao vivo! 🎥`:`<b style="color:var(--txt)">${esc(o.name||'Alguém')}</b> te chamou pra jogar <b style="color:var(--txt)">${g.name}</b>.`,
       [{t:'Recusar',f:()=>busPub(TOP.user(o.from),{t:'dec',name:S.name})},{t:'Aceitar',pri:1,f:()=>joinRoom(o.room,g)}]);
     return;
   }
@@ -3579,15 +3609,14 @@ async function createRoom(g){
 function openFriend(g){createRoom(g);}
 function renderRoom(){
   if(!NET.on||NET.started)return;
-  const g=NET.game,link=roomLink(),msg=`Bora jogar ${g.name} comigo na Arena dos Mestres? Toque no link: `;
+  const g=NET.game,link=roomLink(),msg=LIVE.on?`🔴 Estou AO VIVO jogando ${g.name} na Arena dos Mestres! Entra pra assistir ou jogar comigo: `:`Bora jogar ${g.name} comigo na Arena dos Mestres? Toque no link: `;
   const body=h('div');
   body.innerHTML=`${NET.host?'Mande o link ou convide quem está online.':'Você está na sala. Aguarde o dono da sala começar.'} ${g.id==='ludo'?'Ludo aceita de 2 a 4 jogadores.':''}${g.duo?'<br><br>🤝 <b style="color:var(--txt)">Dominó em dupla</b>: até 4 jogadores, 2 contra 2. Lugar vazio vira robô. O dono da sala toca em <b>⇄ Trocar</b> pra montar as duplas.':''}
-    ${NET.host?`<div class="rmui"><input type="text" readonly value="${link}" class="rmlink">
-    <div class="rmact"><a class="rmb rmw" href="https://wa.me/?text=${encodeURIComponent(msg+link)}" target="_blank" rel="noopener"><i>💬</i><span>WhatsApp</span></a>
-      <button class="rmb rmc" id="cpL"><i>🔗</i><span>Copiar link</span></button>
-      <button class="rmb rmo" id="invOn"><i>🟢</i><span>Chamar online</span></button></div>
-    <button id="lvRoom" class="rmlive ${LIVE.on?'on':''}">${LIVE.on?'<i class="rmdot"></i> AO VIVO · tocar pra encerrar':'<i>🎥</i> Fazer live enquanto espera'}</button>${LIVE.on?(LIVE.priv?`<div class="pvbox"><div><small>🔒 LIVE PRIVADA · código</small><b>${LIVE.code}</b></div><button id="pvShare">📤 Mandar código</button><button id="pvOff">🌍 Abrir pra todos</button></div>`
-      :`<button id="pvOn" class="pvon ${canPrivLive()?'':'lock'}">${canPrivLive()?'🔒 Tornar live privada (com código)':`🔒 Live privada · libera no nível 5 (você está no ${myLv()})`}</button><small class="rmhint">Quem está online vê sua live em "🔴 Lives nos jogos".</small>`):''}</div>`:''}
+    ${NET.host?`<div class="rmui ${LIVE.on?'lvon':''}">${LIVE.on?'':`<input type="text" readonly value="${link}" class="rmlink">`}
+    <div class="rmact2"><a class="rmp rmw" href="https://wa.me/?text=${encodeURIComponent(msg+link)}" target="_blank" rel="noopener"><b>💬</b>WhatsApp</a><button class="rmp" id="cpL"><b>🔗</b>Copiar</button><button class="rmp" id="invOn"><b>🟢</b>Chamar</button></div>
+    ${LIVE.on?`<div class="lvtools"><button id="fxOpen"><i>✨</i><span>Efeitos</span></button><button id="fxWait" class="${FX.wait?'on':''}"><i>${FX.wait?'▶️':'⏸️'}</i><span>${FX.wait?'Voltar':'Espera'}</span></button><button id="${LIVE.priv?'pvOff':'pvOn'}" class="${LIVE.priv?'on':''} ${!LIVE.priv&&!canPrivLive()?'lock':''}"><i>${LIVE.priv?'🌍':'🔒'}</i><span>${LIVE.priv?'Abrir':'Privada'}</span></button><button id="lvRoom" class="end"><i>⏹️</i><span>Encerrar</span></button></div>
+      ${LIVE.priv?`<div class="pvbox"><div><small>🔒 LIVE PRIVADA · código</small><b>${LIVE.code}</b></div><button id="pvShare">📤 Mandar código</button></div>`:''}<small class="rmhint">🔴 Você está ao vivo em "Lives nos jogos" · seus convites avisam que é live</small>`
+    :`<button id="lvRoom" class="rmlive"><i>🎥</i> Fazer live enquanto espera</button>`}</div>`:''}
     <div class="lbl">Jogadores na sala (${NET.players.length}/${NET.max})</div><div id="rl"></div>`;
   const rl=body.querySelector('#rl');
   if(g.duo){['A','B'].forEach((tm,k)=>{rl.append(h('div','lbl',k?'🔵 Dupla 2':'🟣 Dupla 1'));const ps=NET.players.filter(p=>(p.tm||'A')===tm);
@@ -3600,7 +3629,9 @@ function renderRoom(){
   if(NET.host&&(g.id==='ludo'||g.duo))btns.push({t:NET.players.length>=2?`▶ Começar (${NET.players.length})`:'Aguardando…',pri:1,f:()=>{if(NET.players.length>=2)hostStart();else renderRoom();}});
   modal(`👥 Sala — ${g.name}`,body,btns);
   const cp=body.querySelector('#cpL');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(link);toast('Link copiado!');}catch(e){body.querySelector('input').select();toast('Segure o link e toque em Copiar');}};
-  const lvr=body.querySelector('#lvRoom');if(lvr)lvr.onclick=async()=>{await liveToggle();renderRoom();};
+  const lvr=body.querySelector('#lvRoom');if(lvr)lvr.onclick=async()=>{if(LIVE.on){FX.wait=false;fxApply();const fs=document.getElementById('fxSheet');if(fs)fs.remove();}await liveToggle();renderRoom();};
+  const fxo=body.querySelector('#fxOpen');if(fxo)fxo.onclick=fxSheet;
+  const fxw=body.querySelector('#fxWait');if(fxw)fxw.onclick=()=>{if(!CAM.on||!CAM.stream){toast('📷 Ligue a câmera pra usar a tela de espera');return;}FX.wait=!FX.wait;fxApply();renderRoom();toast(FX.wait?'⏸️ Tela de espera no ar':'▶️ Câmera de volta');};
   roomCamUI();
   const pvo=body.querySelector('#pvOn');if(pvo)pvo.onclick=()=>{if(!canPrivLive()){modal('🔒 Live privada',`Libera no <b>nível 5 (Desafiante)</b> ou com <b>👑 Premium</b>.<br><br>Você está no nível ${myLv()} — faltam ${Math.max(0,lvT(5)-xpOf())} XP. Vitória vale +30 XP.`,[{t:'👑 Ver Premium',pri:1,f:()=>{go('wallet');setTimeout(()=>shopOpen('prem'),200);}},{t:'Voltar à sala',f:renderRoom}]);return;}
     LIVE.priv=true;LIVE.code=String(Math.floor(1000+Math.random()*9000));presence();renderRoom();toast('🔒 Live privada — só entra quem tiver o código');};
@@ -4266,17 +4297,78 @@ async function camStart(){
   await fetchIce();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este navegador não libera a câmera');return;}
   try{CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:1280},aspectRatio:{ideal:.75},resizeMode:'none',frameRate:{ideal:15,max:20}},audio:false});
-    try{const tr=CAM.stream.getVideoTracks()[0],cp=tr.getCapabilities&&tr.getCapabilities();if(cp&&cp.zoom&&cp.zoom.min!=null)await tr.applyConstraints({advanced:[{zoom:cp.zoom.min}]});}catch(e){}}
+    CAM.raw=CAM.stream.getVideoTracks()[0];
+    try{const tr=CAM.raw,cp=tr.getCapabilities&&tr.getCapabilities();if(cp&&cp.zoom&&cp.zoom.min!=null)await tr.applyConstraints({advanced:[{zoom:cp.zoom.min}]});}catch(e){}}
   catch(x){const n=x&&x.name;
     if(n==='NotFoundError'||n==='OverconstrainedError')modal('📷 Câmera não encontrada','Este aparelho não tem câmera ligada ou o navegador não achou nenhuma. No notebook, confira se a webcam está conectada e ativada.',[{t:'OK',pri:1}]);
     else if(n==='NotReadableError'||n==='AbortError')modal('📷 Câmera ocupada','A câmera está sendo usada por outro programa (WhatsApp, Meet, outra aba…). Feche o outro programa e toque em 📷 Câmera de novo.',[{t:'OK',pri:1}]);
     else modal('📷 Câmera bloqueada','Pra aparecer, permita a câmera: toque no cadeado ao lado do endereço do site → Permissões (ou Configurações do site) → Câmera → Permitir. Depois toque em 📷 Câmera de novo.',[{t:'OK',pri:1}]);
     return;}
-  CAM.on=true;camSync();clearInterval(CAM.tick);CAM.tick=setInterval(camSync,3000);
+  CAM.on=true;if(fxNeed())fxApply();camSync();clearInterval(CAM.tick);CAM.tick=setInterval(camSync,3000);
   roomPub({t:'cam',on:true});camUI();toast('📷 Câmera ligada — quem está na sala vê seu rosto');
 }
-function camStop(){clearInterval(CAM.tick);[...CAM.send.keys()].forEach(camDetach);
-  if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null;
+/* ===== Ferramentas de live: filtros, beleza, adesivos e tela de espera ===== */
+const FX={f:'none',bel:false,st:'none',wait:false,img:null,cv:null,ctx:null,vid:null,iv:0,out:null,parts:[],t0:0};
+const FX_F=[['none','Natural',''],['rosado','Rosado','saturate(1.15) sepia(.12) hue-rotate(-12deg) brightness(1.05)'],['quente','Quente','sepia(.25) saturate(1.3) brightness(1.04)'],['frio','Frio','saturate(.9) hue-rotate(15deg) brightness(1.03) contrast(1.05)'],['vintage','Vintage','sepia(.55) contrast(1.1) brightness(.95)'],['pb','P&B','grayscale(1) contrast(1.15)'],['neon','Neon','saturate(1.9) contrast(1.15) hue-rotate(-20deg)'],['brilho','Iluminar','brightness(1.2) contrast(1.05)'],['drama','Drama','contrast(1.35) saturate(1.2) brightness(.95)']];
+const FX_S=[['none','Nenhum','🚫'],['coroa','Coroa','👑'],['coracao','Corações','💖'],['brilhos','Brilhos','✨'],['festa','Festa','🎉'],['moldura','Moldura','🖼️'],['fogo','Fogo','🔥'],['estrelas','Estrelas','⭐']];
+const fxNeed=()=>FX.f!=='none'||FX.bel||FX.st!=='none'||FX.wait;
+function fxWaitImg(){if(FX.img)return FX.img;const im=new Image();im.src=S.lvWait||'img/mascote.webp';FX.img=im;return im;}
+function fxSwap(nt){const st=CAM.stream;if(!st||!nt)return;const old=st.getVideoTracks()[0];if(old===nt)return;if(old)st.removeTrack(old);st.addTrack(nt);
+  CAM.send.forEach(s=>{try{s.replaceTrack(nt);}catch(e){}});
+  document.querySelectorAll('video').forEach(v=>{if(v.srcObject===st){v.srcObject=null;v.srcObject=st;v.play().catch(()=>{});}});}
+function fxApply(){if(!CAM.stream||!CAM.raw)return;
+  if(fxNeed()&&!FX.iv){const s=CAM.raw.getSettings?CAM.raw.getSettings():{};let w=s.width||540,hh=s.height||720;const k=Math.min(1,720/Math.max(w,hh));w=Math.round(w*k);hh=Math.round(hh*k);
+    FX.cv=document.createElement('canvas');FX.cv.width=w;FX.cv.height=hh;FX.ctx=FX.cv.getContext('2d');
+    FX.vid=camVid(new MediaStream([CAM.raw]),false);FX.t0=performance.now();FX.iv=setInterval(fxDraw,66);fxDraw();
+    FX.out=FX.cv.captureStream(15).getVideoTracks()[0];fxSwap(FX.out);}
+  else if(!fxNeed()&&FX.iv){clearInterval(FX.iv);FX.iv=0;fxSwap(CAM.raw);try{FX.out.stop();}catch(e){}FX.out=null;FX.vid=null;}
+  const rc=document.getElementById('roomCam');if(rc)rc.classList.toggle('nomir',FX.wait);}
+function fxStop(){clearInterval(FX.iv);FX.iv=0;try{FX.out&&FX.out.stop();}catch(e){}FX.out=null;FX.vid=null;FX.wait=false;}
+function fxDraw(){const c=FX.ctx,cv=FX.cv;if(!c)return;const W=cv.width,H=cv.height,t=(performance.now()-FX.t0)/1000;
+  if(FX.wait){const im=fxWaitImg();c.fillStyle='#160c34';c.fillRect(0,0,W,H);
+    if(im.complete&&im.naturalWidth){const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;c.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);}
+    c.fillStyle='rgba(10,4,30,.35)';c.fillRect(0,0,W,H);const bw=W*.78,bh=W*.3,bx=(W-bw)/2,by=H*.36,sc=1+Math.sin(t*3)*.03;
+    c.save();c.translate(W/2,by+bh/2);c.scale(sc,sc);c.fillStyle='rgba(20,8,50,.82)';c.strokeStyle='#ffd24a';c.lineWidth=W*.012;c.beginPath();c.roundRect(-bw/2,-bh/2,bw,bh,W*.06);c.fill();c.stroke();
+    c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffd24a';c.font=`900 ${Math.round(W*.1)}px Arial`;c.fillText('⏸ VOLTO JÁ!',0,-bh*.14);
+    c.fillStyle='#fff';c.font=`700 ${Math.round(W*.042)}px Arial`;c.fillText('A live continua · fica aí '+'.'.repeat(1+Math.floor(t*2)%3),0,bh*.24);c.restore();return;}
+  const v=FX.vid;if(!v||v.readyState<2)return;const ff=(FX_F.find(x=>x[0]===FX.f)||FX_F[0])[2];
+  c.filter=ff||'none';c.drawImage(v,0,0,W,H);
+  if(FX.bel){c.filter=`${ff} blur(${Math.max(2,Math.round(W/150))}px) brightness(1.08)`;c.globalAlpha=.45;c.drawImage(v,0,0,W,H);c.globalAlpha=1;}
+  c.filter='none';const e=(ch,x,y,s,a)=>{c.globalAlpha=a==null?1:a;c.font=`${Math.round(s)}px Arial`;c.textAlign='center';c.textBaseline='middle';c.fillText(ch,x,y);c.globalAlpha=1;};
+  const P=FX.parts,st=FX.st;
+  if(st==='coroa')e('👑',W/2,H*.1+Math.sin(t*3)*H*.008,W*.26);
+  if(st==='moldura'){const lw=W*.035,g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ffe27a');g.addColorStop(.5,'#b8860b');g.addColorStop(1,'#ffe27a');c.strokeStyle=g;c.lineWidth=lw;c.strokeRect(lw/2,lw/2,W-lw,H-lw);
+    c.shadowColor='#ffd24a';c.shadowBlur=20;c.strokeRect(lw*1.6,lw*1.6,W-lw*3.2,H-lw*3.2);c.shadowBlur=0;[[lw*2.5,lw*2.5],[W-lw*2.5,lw*2.5]].forEach(([x,y])=>e('👑',x,y,W*.08));}
+  if(['coracao','brilhos','festa','fogo','estrelas'].includes(st)){
+    if(P.length<26&&Math.random()<.5){const em={coracao:['💖','💕','❤️','💗'],brilhos:['✨','💫'],fogo:['🔥'],estrelas:['⭐','🌟']}[st];
+      if(st==='festa')P.push({x:Math.random()*W,y:-10,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6,c:pick(['#ff3b5c','#ffd84d','#2ee59d','#29b6ff','#b45cff']),w:W*.018,l:1});
+      else if(st==='brilhos'||st==='estrelas')P.push({x:Math.random()*W,y:Math.random()*H,ch:pick(em),s:W*(.05+Math.random()*.05),l:1,tw:1});
+      else P.push({x:W*(.05+Math.random()*.9),y:H+20,vx:(Math.random()-.5)*1.2,vy:-(2+Math.random()*3),ch:pick(em),s:W*(.06+Math.random()*.05),l:1});}
+    for(let i=P.length-1;i>=0;i--){const p=P[i];
+      if(p.tw){p.l-=.05;e(p.ch,p.x,p.y,p.s*(1+Math.sin(p.l*6)*.2),Math.max(0,Math.sin(p.l*Math.PI)));}
+      else if(p.c){p.x+=p.vx;p.y+=p.vy;p.r+=.2;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);c.restore();if(p.y>H+10)p.l=0;}
+      else{p.x+=p.vx+Math.sin(t*3+i)*.6;p.y+=p.vy;p.l-=.008;e(p.ch,p.x,p.y,p.s,Math.min(1,p.l*1.5));if(p.y<-30)p.l=0;}
+      if(p.l<=0)P.splice(i,1);}}
+}
+function fxSheet(){let el=document.getElementById('fxSheet');if(el){el.remove();return;}
+  if(!CAM.on||!CAM.stream){toast('📷 Ligue a câmera da live pra usar os efeitos');return;}
+  el=h('div');el.id='fxSheet';document.body.append(el);
+  const draw=()=>{el.innerHTML=`<div class="fxh"><b>✨ Efeitos da live</b><button class="fxx">✕</button></div>
+    <button class="fxbel ${FX.bel?'on':''}"><i>💄</i><span><b>Beleza · pele lisa</b><small>${FX.bel?'Ligada':'Suaviza a pele e ilumina o rosto'}</small></span><em>${FX.bel?'ON':'OFF'}</em></button>
+    <div class="fxl">🎨 Filtros</div><div class="fxrow">${FX_F.map(f=>`<button class="fxc ${FX.f===f[0]?'on':''}" data-f="${f[0]}"><i class="fxsw fx-${f[0]}"></i><span>${f[1]}</span></button>`).join('')}</div>
+    <div class="fxl">🎉 Efeitos na tela</div><div class="fxrow">${FX_S.map(s=>`<button class="fxc ${FX.st===s[0]?'on':''}" data-s="${s[0]}"><i class="fxem">${s[2]}</i><span>${s[1]}</span></button>`).join('')}</div>
+    <div class="fxl">⏸️ Tela de espera</div><div class="fxwait"><img src="${S.lvWait||'img/mascote.webp'}" alt=""><div><small>Quem assiste vê essa foto com "VOLTO JÁ!" e a live continua.</small><button class="fxpick">📷 Escolher foto</button></div></div>
+    <button class="fxgo ${FX.wait?'on':''}">${FX.wait?'▶️ Voltar pra câmera':'⏸️ Pausar com a foto'}</button>`;
+    el.querySelector('.fxx').onclick=()=>el.remove();
+    el.querySelector('.fxbel').onclick=()=>{FX.bel=!FX.bel;fxApply();draw();};
+    el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FX.f=b.dataset.f;fxApply();draw();});
+    el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{FX.st=b.dataset.s;FX.parts=[];fxApply();draw();});
+    el.querySelector('.fxgo').onclick=()=>{FX.wait=!FX.wait;fxApply();draw();renderRoom();toast(FX.wait?'⏸️ Tela de espera no ar':'▶️ Câmera de volta');};
+    el.querySelector('.fxpick').onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,720/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+      S.lvWait=cv.toDataURL('image/jpeg',.8);try{save();}catch(e){}FX.img=null;draw();toast('Foto da tela de espera escolhida');};im.src=r.result;};r.readAsDataURL(f);};inp.click();};};
+  draw();}
+function camStop(){clearInterval(CAM.tick);[...CAM.send.keys()].forEach(camDetach);fxStop();const fs=document.getElementById('fxSheet');if(fs)fs.remove();
+  if(CAM.stream)CAM.stream.getTracks().forEach(t=>t.stop());if(CAM.raw)try{CAM.raw.stop();}catch(e){}CAM.raw=null;CAM.stream=null;
   if(CAM.on&&NET.on)roomPub({t:'cam',on:false});CAM.on=false;camCloseId(S.uid);camUI();}
 function camTrack(peer,ev){const tr=ev.track;const st=ev.streams[0]||new MediaStream([tr]);CAM.rem.set(peer,{tr,st});
   tr.onmute=camUI;tr.onunmute=camUI;tr.onended=()=>{CAM.rem.delete(peer);camUI();};camUI();}
