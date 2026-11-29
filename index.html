@@ -200,7 +200,9 @@ video.cav{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;bord
 .wliveask{width:100%;margin:6px 0;border:2px solid #ff2d55;background:linear-gradient(90deg,#3a0a2a,#160c36)}
 .livepane{position:relative;margin:6px 0 8px;border-radius:18px;overflow:hidden;background:#000;border:2px solid #ff2d55;box-shadow:0 0 18px #ff2d5566}
 .livepane .lmain{position:relative;height:30vh;max-height:300px;min-height:170px;cursor:pointer}
-.livepane video.lvid,#liveFull>video.lvid{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.livepane .lvid,#liveFull>.lvid{width:100%;height:100%;display:block;background:#000}
+.vfit{position:relative;width:100%;height:100%;overflow:hidden;background:#000}.vfit video{position:absolute;inset:0;width:100%;height:100%;display:block}.vfit .vbg{object-fit:cover;filter:blur(22px) brightness(.55) saturate(1.3);transform:scale(1.15)}.vfit .vbg.mir{transform:scale(1.15) scaleX(-1)}.vfit .vfg{object-fit:contain}.vfit .vfg.mir{transform:scaleX(-1)}
+.lhalf .vfit .vfg,.lguest .vfit .vfg{object-fit:cover}
 video.lvid.mir{transform:scaleX(-1)}
 .lnov{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;background:radial-gradient(circle,#3a1260,#0b0620)}.lnov small{color:var(--mut)}
 body.lvduo #camDockT,body.lvduo #camDockB,body.lvduo .camwin{display:none!important}
@@ -1336,7 +1338,7 @@ body[data-sc="match"]::before,body[data-sc="watch"]::before{background:linear-gr
 .hero1 .hmas{position:absolute;right:10px;top:9px;width:110px;height:110px;border-radius:22px;object-fit:cover;border:2px solid #ffd24a;box-shadow:0 0 18px rgba(255,194,61,.6);z-index:1;animation:iwBob 2.6s ease-in-out infinite}
 
 #roomCam{position:fixed;top:0;left:0;right:0;height:58vh;z-index:29;background:#000;overflow:hidden}
-#roomCam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform:scaleX(-1)}
+#roomCam .vfit{position:absolute;inset:0}
 #roomCam::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,transparent 20%,transparent 78%,rgba(14,8,36,.9) 100%);pointer-events:none}
 #roomCam .lvtag{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;z-index:2;font-size:13px;font-weight:900;letter-spacing:.5px;color:#fff;background:#ff2d55;padding:5px 11px;border-radius:9px;animation:lvbl 1.4s ease-in-out infinite}
 #roomCam .lvviews{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2;font-size:13px;font-weight:800;color:#fff;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:9px}
@@ -3615,7 +3617,7 @@ function roomCamUI(){let el=document.getElementById('roomCam');const on=LIVE.on&
   $('#mod').classList.toggle('livebg',!!on);
   if(!on){if(el)el.remove();return;}
   if(!el){el=h('div');el.id='roomCam';document.body.append(el);}
-  if(!el.querySelector('video')||el.querySelector('video').srcObject!==CAM.stream){el.innerHTML='';el.append(camVid(CAM.stream,true));
+  if(!el.querySelector('video')||el.querySelector('video').srcObject!==CAM.stream){el.innerHTML='';el.append(fitVid(CAM.stream,true));
     el.insertAdjacentHTML('beforeend',`<span class="lvtag">● AO VIVO</span><span class="lvviews"></span><div class="lvwho"><b></b><small></small></div>`);}
   el.querySelector('.lvviews').textContent='👁 '+((NET.specs||[]).length);el.querySelector('.lvwho b').textContent=S.name||'Jogador';el.querySelector('.lvwho small').textContent=(NET.game&&NET.game.name)||'Arena dos Mestres';}
 setInterval(()=>{const el=document.getElementById('roomCam');if(el&&(!LIVE.on||!NET.on||NET.started||!$('#mod').classList.contains('on'))){el.remove();$('#mod').classList.remove('livebg');}},500);
@@ -4175,7 +4177,8 @@ function liveQuadRow(L,which){const D=M.d4,host=liveHostId(),base=NET.spec?0:D.m
 async function matchShare(){if(!NET.on||!NET.room)return toast('Compartilhar funciona em partida online');
   const url=roomLink(),g=NET.game?NET.game.name:'um jogo';const txt=`🎮 Tô jogando ${g} agora na Arena dos Mestres! Vem assistir ao vivo e desafiar o vencedor 👉 `;
   window.open('https://wa.me/?text='+encodeURIComponent(txt+url),'_blank');toast('📲 Abrindo o WhatsApp — a partida continua aqui');}
-function liveVid(st,mir){const v=camVid(st,mir);v.classList.add('lvid');return v;}
+function fitVid(st,mir){const w=h('div','vfit'),b=camVid(st,mir),f=camVid(st,mir);b.classList.add('vbg');f.classList.add('vfg');w.append(b,f);return w;}
+function liveVid(st,mir){const w=fitVid(st,mir);w.classList.add('lvid');return w;}
 function liveUI(){
   const panes=[$('#livePane'),$('#wLivePane')];const show=NET.on&&LIVE.on;
   const L=show?camLive():[];const host=liveHostId();const hv=L.find(x=>x.id===host);const gs=LIVE.guests.map(id=>L.find(x=>x.id===id)||{id,none:1});
@@ -4262,7 +4265,7 @@ async function toggleCam(){
 async function camStart(){
   await fetchIce();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este navegador não libera a câmera');return;}
-  try{CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720},height:{ideal:1280},frameRate:{ideal:15,max:20}},audio:false});
+  try{CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:1280},aspectRatio:{ideal:.75},resizeMode:'none',frameRate:{ideal:15,max:20}},audio:false});
     try{const tr=CAM.stream.getVideoTracks()[0],cp=tr.getCapabilities&&tr.getCapabilities();if(cp&&cp.zoom&&cp.zoom.min!=null)await tr.applyConstraints({advanced:[{zoom:cp.zoom.min}]});}catch(e){}}
   catch(x){const n=x&&x.name;
     if(n==='NotFoundError'||n==='OverconstrainedError')modal('📷 Câmera não encontrada','Este aparelho não tem câmera ligada ou o navegador não achou nenhuma. No notebook, confira se a webcam está conectada e ativada.',[{t:'OK',pri:1}]);
