@@ -2408,10 +2408,10 @@ const POOL={corrida:['ew_unicornio','fw_borboleta','fm_louros','f_neon','f_ouro'
  ludo:['f_aurora','f_holo','e_fogos','e_helicoptero','ew_unicornio','fw_asas','fw_lua','fw_borboleta','f_arco','f_coracao','f_laco','e_coracao','e_neon','e_rei','e_rainha','n_arco','n_neonR','s_sortudo','p_bichos','p_romance','b_rosa','b_galaxia'],
  bingo:['f_campeao','f_platina','f_fenix','e_jatinho','e_diamante','e_iate','ew_unicornio','fw_pavao','fm_leao','fw_asas','f_ouro','f_diamante','f_galaxia','e_tapete','e_dragao','n_ouro','n_arco','s_rei_bingo','p_festa','p_risada','b_ouro']};
 const GNAME={blocos:'Blocos do Cabo',cacapalavras:'Caça-Palavras',forca:'Forca',kaboom:'KABOOM Arena',go:'Go',buraco:'Buraco',cacheta:'Cacheta',stop:'Stop',gamao:'Gamão',truco:'Truco',naval:'Batalha Naval',mancala:'Mancala',cartas:'Carta Maluca',dama:'Dama',xadrez:'Xadrez',domino:'Dominó',sinuca:'Sinuca',ludo:'Ludo',lig4:'Lig 4',bingo:'Bingo',corrida:'Corrida Turbo',nave:'Nave Galáctica',dados:'Dados da Sorte',memoria:'Jogo da Memória'};
-const COS=new Map();const cosSet=(id,c)=>{if(id&&c&&typeof c==='object')COS.set(id,{f:c.f,n:c.n,s:c.s,e:c.e,b:c.b});};
+const COS=new Map();const cosSet=(id,c)=>{if(id&&c&&typeof c==='object'){const sk={};if(c.sk&&typeof c.sk==='object')for(const k in c.sk)if(typeof c.sk[k]==='string'&&ITEMS[c.sk[k]])sk[k]=c.sk[k];COS.set(id,{f:c.f,n:c.n,s:c.s,e:c.e,b:c.b,lv:c.lv|0,sk});}};
 const isDonoAll=()=>{try{return !!(OKEY||(DIR&&DIR.dono));}catch(e){return false;}};
 const own=id=>!!(S.inv&&S.inv[id])||isDonoAll();
-function myCos(){const e=S.eq||{};return{f:e.fr||null,n:e.nm||null,s:e.sl||null,e:e.en||null,b:e.bu||null,p:isPrem()?1:0};}
+function myCos(){const e=S.eq||{};let lv=0;try{lv=myLv();}catch(x){}const sk={};if(e.sk)for(const k in e.sk)if(e.sk[k])sk[k]=e.sk[k];return{f:e.fr||null,n:e.nm||null,s:e.sl||null,e:e.en||null,b:e.bu||null,p:isPrem()?1:0,lv,sk};}
 function nmHTML(name,id,short){const c=id?(id===S.uid?myCos():COS.get(id)):null;const n=esc(name||'');const sl=c&&c.s&&ITEMS[c.s];
   return `<span class="nm ${c&&c.n&&ITEMS[c.n]?'nm-'+c.n:''}">${n}</span>${c&&c.p?'<span class="pmb" title="Premium">👑</span>':''}${sl&&!short?` <span class="slo" style="--c:${sl.col||RAR[sl.r].col}" title="${esc(sl.n)}">${sl.i}</span>`:''}`;}
 function ownedEmojis(){return Object.keys(ITEMS).filter(k=>ITEMS[k].c==='em'&&own(k)).flatMap(k=>ITEMS[k].e);}
@@ -2484,7 +2484,10 @@ function entNext(){const n=ENTQ.shift();const fx=$('#entFx');if(!n){entBusy=fals
   setAv(fx.querySelector('.av'),p.photo,p.name,'#7209b7',p.id);setTimeout(()=>{fx.classList.add('out');setTimeout(()=>{fx.classList.remove('out');entNext();},450);},3300);}
 /* skins de mesa + dicas */
 let SKIN={};
-function applySkin(g){const e=(S.eq&&S.eq.sk)||{};const id=g&&e[g.id];SKIN=id&&ITEMS[id]?ITEMS[id]:{};$('#match').dataset.skin=id||'';}
+/* partida online: os dois veem o MESMO tabuleiro — vale o do jogador de nível mais alto (empate: o dono da sala) */
+function sharedSkin(g){try{if(!g||!M||!M.net||!NET.on||!NET.players||NET.players.length<2)return undefined;let best=null,bl=-1;
+  NET.players.forEach(p=>{const c=p.id===S.uid?myCos():((typeof COS!=='undefined'&&COS.get(p.id))||p.cos||{});const lv=c&&c.lv|0;if(lv>bl){bl=lv;best=(c&&c.sk&&c.sk[g.id])||null;}});return best;}catch(e){return undefined;}}
+function applySkin(g){const e=(S.eq&&S.eq.sk)||{};const sh=sharedSkin(g);const id=sh!==undefined?sh:(g&&e[g.id]);SKIN=id&&ITEMS[id]?ITEMS[id]:{};$('#match').dataset.skin=id||'';}
 function hintUI(){const b=$('#hintBtn');if(!b)return;const ok=M&&!M.net&&M.g&&['blocos','cacapalavras','forca','kaboom','go','buraco','cacheta','stop','gamao','truco','naval','mancala','dama','domino','lig4','cartas'].includes(M.g.id);b.style.display=ok?'':'none';b.innerHTML=`💡 Dica <b>${S.hints||0}</b>`;b.disabled=!(S.hints>0);}
 $('#hintBtn').onclick=()=>{if(!(S.hints>0)){toast('Sem dicas — ganhe nos baús de Dama e Dominó');return;}if(M&&M.hint&&M.hint()){S.hints--;save();hintUI();}else toast('Espere sua vez pra usar a dica');};
 /* tela de acessórios */
