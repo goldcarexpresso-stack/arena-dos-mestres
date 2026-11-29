@@ -1682,6 +1682,10 @@ body:has(#roomCam) .nav,body:has(#roomCam) .ajuda-flutuante{visibility:hidden}
   @keyframes fxup{from{transform:translate(-50%,100%)}to{transform:translateX(-50%)}}
 }
 .pcinst{background:#2ee59d1a;border:1px solid #2ee59d66;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin-bottom:10px}
+.ph1{position:relative}.sairtop{margin-left:auto;padding:8px 14px!important;min-height:0!important;border-radius:999px!important;font-size:13px!important;font-weight:900!important;color:#fff!important;background:rgba(255,45,85,.18)!important;border:1.5px solid #ff2d55!important;box-shadow:none!important}
+.sairbig{display:block;width:100%;margin:14px 0 6px;padding:14px!important;border-radius:16px!important;font-size:16px!important;font-weight:900!important;color:#fff!important;background:linear-gradient(180deg,#ff4d6d,#c9184a)!important;border:0!important;box-shadow:0 6px 0 #7a0f2e,0 10px 24px #0006!important}
+.sairbig:active{transform:translateY(4px);box-shadow:0 2px 0 #7a0f2e!important}
+.flashc{animation:flc 1.2s 2}@keyframes flc{50%{box-shadow:0 0 0 3px #ffd24a,0 0 30px #ffd24a}}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -1755,7 +1759,7 @@ button.pri{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(123,47
 
 <!-- PROFILE -->
 <section id="profile" class="scr">
-  <div class="ph1"><span class="phi">👤</span><h2 id="pTitle" style="user-select:none">Meu perfil</h2></div>
+  <div class="ph1"><span class="phi">👤</span><h2 id="pTitle" style="user-select:none">Meu perfil</h2><button class="sairtop" onclick="sairPerg()">🚪 Sair</button></div>
   <div class="phero">
     <div class="pcover2" data-img="perfil"></div>
     <div class="pavw"><div class="av big" id="pav"></div><button id="pickf" class="pcam" aria-label="Trocar foto">📷</button></div>
@@ -1782,6 +1786,7 @@ button.pri{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(123,47
   </details>
   <details class="pgrp" id="gConta"><summary>⚙️ Conta e privacidade <small id="gContaS">conta, quem me vê, segurança</small></summary>
   <div class="card" id="cloudCard"></div>
+  <button class="sairbig" onclick="sairPerg()">🚪 Sair da conta</button>
   <button class="pvis" id="pVisB">👁️ Quem me vê na Comunidade</button>
   <button class="pvis" id="pSfx" onclick="sfxToggle()">🔊 Sons dos jogos: ligados</button>
   <details class="card pedit"><summary>✏️ Editar perfil <small>foto e nome</small></summary>
@@ -7251,6 +7256,9 @@ repCardUI();
 const SB={url:'https://axvmtjxjcepymkyaquol.supabase.co',key:'sb_publishable_pGU6dHjB-rfIEpMOmkW9Nw_UFjGAKaM'};
 const CLK='arena_auth'+SK;
 /* sair da conta: salva na nuvem e apaga TUDO da conta neste aparelho (a próxima conta começa do zero) */
+function sairPerg(){
+  if(CL.ses)return modal('🚪 Sair da conta?','Seu progresso fica salvo na nuvem. Este aparelho fica <b>limpo</b>: sem nome, saldo, conversas nem nada da conta. Pra voltar, é só entrar de novo com e-mail e senha.',[{t:'Cancelar'},{t:'🚪 Sair',pri:1,f:()=>sairLimpo()}]);
+  modal('⚠️ Sua conta não está salva','Você ainda <b>não entrou com e-mail e senha</b>. Se sair agora, tudo deste aparelho (nome, saldo, acessórios, conversas) é <b>apagado e não volta mais</b>.<br><br>Salve a conta primeiro pra poder entrar de novo depois.',[{t:'☁️ Salvar a conta primeiro',pri:1,f:()=>{go('profile');setTimeout(()=>{const c=$('#cloudCard');if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('flashc');setTimeout(()=>c.classList.remove('flashc'),2400);}},300);}},{t:'Sair e apagar tudo',f:()=>sairLimpo()},{t:'Cancelar'}]);}
 async function sairLimpo(){toast('Saindo e limpando o aparelho…');
   try{await Promise.race([cloudPush(),new Promise(r=>setTimeout(r,4000))]);}catch(e){}
   try{if(LIVE&&LIVE.on)await liveToggle();}catch(e){}try{camStop();}catch(e){}
@@ -7308,7 +7316,7 @@ function cloudUI(){const el=$('#cloudCard');if(!el)return;
   if(CL.ses){el.innerHTML=`<b class="ct">☁️ Conta salva na nuvem</b><div style="color:var(--mut);font-size:13px;margin:6px 0 10px">Conectado como <b style="color:var(--txt)">${esc(CL.ses.email)}</b><br>${CL.err?'⚠️ '+esc(CL.err):CL.last?'Última vez salvo: '+new Date(CL.last).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Saldo, acessórios e perfil são salvos sozinhos.'}</div>
       <div class="row"><button id="clNow" class="pri">☁️ Salvar agora</button><button id="clOut">Sair da conta</button></div>`;
     el.querySelector('#clNow').onclick=async()=>{await cloudPush();toast(CL.err?CL.err:'Salvo na nuvem ✅');};
-    el.querySelector('#clOut').onclick=()=>modal('Sair da conta?','Seu progresso fica salvo na nuvem. Este aparelho fica <b>limpo</b>: sem nome, saldo, conversas nem nada da conta. Pra voltar, é só entrar de novo com e-mail e senha.',[{t:'Cancelar'},{t:'Sair',pri:1,f:async()=>{await sairLimpo();}}]);
+    el.querySelector('#clOut').onclick=sairPerg;
     return;}
   el.innerHTML=`<b class="ct">☁️ Salve sua conta</b><div style="color:var(--mut);font-size:13px;margin:6px 0 10px">Entre com e-mail e senha pra não perder saldo, acessórios e perfil se trocar de celular.</div>
     <input type="email" id="clEm" placeholder="Seu e-mail" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false"><div style="position:relative;margin-top:8px"><input type="password" id="clPw" placeholder="Senha (mínimo 6)" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="padding-right:52px"><button type="button" id="clEye" aria-label="Ver senha" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;padding:6px">👁️</button></div>
