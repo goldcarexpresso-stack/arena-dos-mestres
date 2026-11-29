@@ -820,8 +820,8 @@ body.nopeek .bub.ephb{color:transparent!important;text-shadow:0 0 12px #e9dcff!i
 #watch{padding-bottom:110px}
 
 .seats{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0;padding:6px 8px;border-radius:16px;background:linear-gradient(90deg,#1d164000,#2a1660aa,#1d164000)}
-.seat{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;padding:0;width:52px}
-.seat .av{width:40px;height:40px;font-size:15px;border:2px solid #b026ff88;box-shadow:0 0 8px #b026ff44}
+.seat{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;padding:0;width:60px}
+.seat .av{width:46px;height:46px;font-size:16px;border:2px solid #b026ff88;box-shadow:0 0 8px #b026ff44}
 .seat.me .av{border-color:#00e5ff}
 .seat.talk .av{border-color:#25d366;box-shadow:0 0 0 3px #25d36655,0 0 16px #25d366;animation:talk 1.2s infinite}
 @keyframes talk{50%{box-shadow:0 0 0 6px #25d36622,0 0 22px #25d366}}
@@ -1734,6 +1734,9 @@ body:has(#roomCam) .nav,body:has(#roomCam) .ajuda-flutuante{visibility:hidden}
 .lguest .wmk{display:none}
 .wjoin{display:flex;flex-direction:column;align-items:center;width:100%;margin:10px 0;padding:14px!important;border-radius:18px!important;font-size:18px!important;font-weight:900!important;color:#1a0d00!important;background:linear-gradient(180deg,#ffe27a,#ffb300)!important;border:0!important;box-shadow:0 6px 0 #a86f00,0 0 26px #ffb30088!important;animation:wjp 1.6s ease-in-out infinite}
 .wjoin small{font-size:12.5px;font-weight:800;opacity:.8;margin-top:2px}.wjoin:active{transform:translateY(4px)}@keyframes wjp{50%{box-shadow:0 6px 0 #a86f00,0 0 40px #ffd24acc}}
+.lbar button.lvoff{background:rgba(255,45,85,.25)!important;border-color:#ff2d55!important}
+.lfbot .lftool{background:rgba(0,0,0,.45)!important}.lfbot .lfnorm{width:auto!important;padding:0 14px!important;border-radius:999px!important;font-size:13px!important;font-weight:900!important;white-space:nowrap}
+.lbar:has(> :nth-child(5)) button{font-size:12px!important;padding:8px 4px!important}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -2420,7 +2423,10 @@ const FRIMG={"f_platina": 1.913, "f_rubi": 1.989, "f_esmeralda": 1.897, "f_safir
   /* recorta o enfeite que cairia dentro da foto: nada cobre o rosto */
   const rr=(0.5/(FRIMG[id]/1.05)*100*0.94).toFixed(2),mk=`radial-gradient(ellipse ${rr}% ${rr}% at 50% 50%,transparent 0 96%,#000 100%)`;
   css+=`[data-fr="${id}"]{border-color:transparent!important;box-shadow:none!important;animation:none!important}[data-fr="${id}"]::before{content:none!important}`+
-  `[data-fr="${id}"]::after{content:"";position:absolute;inset:-${ins}%;background:url(img/molduras/${id}.webp) center/contain no-repeat;pointer-events:none;z-index:2;-webkit-mask:${mk};mask:${mk};border-radius:0;animation:none}`;}
+  `[data-fr="${id}"]::after{content:"";position:absolute;inset:-${ins}%;background:url(img/molduras/${id}.webp) center/contain no-repeat;pointer-events:none;z-index:2;-webkit-mask:${mk};mask:${mk};border-radius:0;animation:none}`;
+  /* nas cadeiras da plateia e nas janelinhas da live a moldura fica menor, pra o rosto aparecer */
+  const F2=Math.max(1.3,FRIMG[id]*.72),ins2=((F2/1.05-1)/2*100).toFixed(1),rr2=(0.5/(F2/1.05)*100*0.98).toFixed(2),mk2=`radial-gradient(ellipse ${rr2}% ${rr2}% at 50% 50%,transparent 0 97%,#000 100%)`;
+  css+=`:is(.seat,.lqr,.ltrow,.lvtop) [data-fr="${id}"]::after,.seat .av[data-fr="${id}"]::after{inset:-${ins2}%;-webkit-mask:${mk2};mask:${mk2}}`;}
   const st=document.createElement('style');st.textContent=css;document.head.append(st);})();
 function styleCardUI(){const el=$('#styleCard');if(!el)return;const k=S.sexo||'';if(el.dataset.k===k)return;el.dataset.k=k;
   el.innerHTML=`<b class="ct">✨ Meu estilo de acessórios</b><div style="color:var(--mut);font-size:13px;margin:6px 0 10px">Os baús e prêmios vão trazer molduras do seu estilo.</div>
@@ -3886,7 +3892,7 @@ const WT={room:null,g:null,joinT:null,endT:null,last:null,sc:null,names:[]};
 const voicePeers=()=>[...NET.players,...NET.specs].map(p=>p.id).filter(id=>id!==S.uid);
 const MAXSPEC=30,MAXSPK=4,MICON=new Set(),ASKS=new Set();
 const specMuted=id=>NET.specs.some(x=>x.id===id)&&(!NET.specMic||!NET.speak.includes(id));
-const canTalk=()=>!NET.spec||(NET.specMic&&NET.speak.includes(S.uid));
+const canTalk=()=>!NET.spec||(typeof LIVE!=='undefined'&&LIVE.guests&&LIVE.guests.includes(S.uid))||(NET.specMic&&NET.speak.includes(S.uid));
 function setSpeak(id,on){
   if(!NET.host){roomPub({t:'spk',id,on});toast(on?'Pedido enviado pro dono da sala':'Microfone fechado');return;}
   if(on&&!NET.speak.includes(id)){if(NET.speak.length>=MAXSPK){toast(`Máximo de ${MAXSPK} pessoas da plateia falando. Feche o de alguém antes.`);return;}NET.speak.push(id);}
@@ -4237,7 +4243,7 @@ function getPC(peer){
   pc.onconnectionstatechange=voiceUI;
   VOICE.pcs.set(peer,e);addMyTracks(e);camAttach(peer,e);return e;
 }
-function addMyTracks(e){if(!VOICE.stream)return;const has=e.pc.getSenders().some(s=>s.track&&s.track.kind==='audio');if(!has)VOICE.stream.getTracks().forEach(t=>e.pc.addTrack(t,VOICE.stream));}
+function addMyTracks(e){if(!VOICE.stream)return;const has=e.pc.getSenders().some(s=>s.track&&s.track.kind==='audio');if(!has)VOICE.stream.getTracks().forEach(t=>{const snd=e.pc.addTrack(t,VOICE.stream);try{const pr=snd.getParameters();if(!pr.encodings||!pr.encodings.length)pr.encodings=[{}];pr.encodings[0].maxBitrate=64000;pr.encodings[0].priority='high';pr.encodings[0].networkPriority='high';snd.setParameters(pr).catch(()=>{});}catch(x){}});}
 async function onRtc(o){
   if(o.to!==S.uid||!(NET.players.some(p=>p.id===o.from)||NET.specs.some(p=>p.id===o.from)))return;
   const e=getPC(o.from),pc=e.pc;
@@ -4247,13 +4253,27 @@ async function onRtc(o){
     else if(o.cand){try{await pc.addIceCandidate(o.cand);}catch(x){}}
   }catch(x){}
 }
+/* áudio limpo: filtro de graves/ruído, realce de voz, compressor e portão de ruído */
+const MICC={audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1},sampleRate:{ideal:48000},sampleSize:{ideal:16}}};
+function cleanMic(raw){try{const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC({sampleRate:48000});const src=ac.createMediaStreamSource(raw);
+  const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;hp.Q.value=.7;
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=11000;
+  const pr=ac.createBiquadFilter();pr.type='peaking';pr.frequency.value=3000;pr.Q.value=1;pr.gain.value=3;
+  const cp=ac.createDynamicsCompressor();cp.threshold.value=-26;cp.knee.value=12;cp.ratio.value=4;cp.attack.value=.004;cp.release.value=.2;
+  const gate=ac.createGain();gate.gain.value=1;const an=ac.createAnalyser();an.fftSize=1024;const buf=new Float32Array(an.fftSize);
+  src.connect(hp);hp.connect(lp);lp.connect(pr);pr.connect(cp);cp.connect(gate);cp.connect(an);const dst=ac.createMediaStreamDestination();gate.connect(dst);
+  let open=0;const iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let r=0;for(let i=0;i<buf.length;i++)r+=buf[i]*buf[i];r=Math.sqrt(r/buf.length);const db=20*Math.log10(r+1e-9);
+    if(db>-52)open=Date.now();const want=Date.now()-open<350?1:.06;gate.gain.setTargetAtTime(want,ac.currentTime,want>.5?.01:.12);},40);
+  const out=dst.stream;out.__raw=raw;out.__stop=()=>{clearInterval(iv);try{ac.close();}catch(e){}raw.getTracks().forEach(t=>t.stop());};
+  if(ac.state==='suspended')ac.resume().catch(()=>{});return out;}catch(e){return raw;}}
+function stopMic(st){if(!st)return;if(st.__stop)st.__stop();st.getTracks().forEach(t=>t.stop());}
 async function toggleMic(){
   if(!VOICE.stream){
     await fetchIce();
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este navegador não libera o microfone');return;}
-    try{VOICE.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}
+    try{VOICE.stream=cleanMic(await navigator.mediaDevices.getUserMedia(MICC));}
     catch(x){modal('Microfone bloqueado','Pra falar, permita o microfone: toque no cadeado ao lado do endereço do site → Permissões → Microfone → Permitir.',[{t:'OK',pri:1}]);return;}
-    if(NET.spec&&!canTalk()){VOICE.stream.getTracks().forEach(t=>t.stop());VOICE.stream=null;askMic();return;}
+    if(NET.spec&&!canTalk()){stopMic(VOICE.stream);VOICE.stream=null;askMic();return;}
     VOICE.on=true;voicePeers().forEach(id=>addMyTracks(getPC(id)));
   }else{if(!VOICE.on&&NET.spec&&!canTalk()){askMic();return;}VOICE.on=!VOICE.on;VOICE.stream.getAudioTracks().forEach(t=>t.enabled=VOICE.on);}
   VOICE.audios.forEach(a=>a.play().catch(()=>{}));
@@ -4261,7 +4281,7 @@ async function toggleMic(){
   voiceUI();toast(VOICE.on?'🎙️ Microfone ligado':'🔇 Microfone desligado');
 }
 function voiceDrop(id){CAM.send.delete(id);camDrop(id);const e=VOICE.pcs.get(id);if(e){try{e.pc.close();}catch(x){}VOICE.pcs.delete(id);}const a=VOICE.audios.get(id);if(a){a.remove();VOICE.audios.delete(id);}voiceUI();}
-function voiceClose(){camStop();[...VOICE.pcs.keys()].forEach(voiceDrop);if(VOICE.stream)VOICE.stream.getTracks().forEach(t=>t.stop());VOICE.stream=null;VOICE.on=false;voiceUI();}
+function voiceClose(){camStop();[...VOICE.pcs.keys()].forEach(voiceDrop);stopMic(VOICE.stream);VOICE.stream=null;VOICE.on=false;voiceUI();}
 function voiceUI(){
   const wm=$('#wMic');if(wm){const ok=canTalk();wm.textContent=!NET.specMic?'🔇 Plateia só no chat':!ok?(ASKS.has(S.uid)?'✋ Pedido enviado':'✋ Pedir pra falar'):VOICE.on?'🎙️ Falando — fechar':'🎙️ Abrir microfone';wm.classList.toggle('pri',VOICE.on);wm.disabled=!NET.specMic;}
   const b=$('#micBtn');if(!b)return;
@@ -4359,14 +4379,16 @@ function fitVid(st,mir){const w=h('div','vfit'),b=camVid(st,mir),f=camVid(st,mir
   document.addEventListener('keyup',e=>{if(e.key==='PrintScreen'){try{navigator.clipboard.writeText('🔒 Conteúdo protegido · Arena dos Mestres');}catch(x){}hide(true);setTimeout(()=>hide(false),1500);toast('🔒 Print bloqueado nas lives');}});
   document.addEventListener('keydown',e=>{if(e.key==='PrintScreen'||((e.metaKey||e.ctrlKey)&&e.shiftKey&&/^[345sS]$/.test(e.key)))hide(true);});})();
 function liveVid(st,mir){const w=fitVid(st,mir);w.classList.add('lvid');return w;}
-function liveLeaveMe(){camStop();roomPub({t:'liveleave'});LIVE.guests=LIVE.guests.filter(x=>x!==S.uid);liveUI();try{liveFull(LIVE.full,true);}catch(e){}toast('🚪 Você saiu da live');}
+function camCloseToggle(){if(!CAM.on||!CAM.stream){toast('Sua câmera não está ligada');return;}FX.avatar=!FX.avatar;try{if(CAM.raw)CAM.raw.enabled=!FX.avatar;}catch(e){}fxApply();liveUI();try{if(LIVE.full)liveFull(true,true);}catch(e){}toast(FX.avatar?'📷 Câmera fechada — aparece sua foto de perfil':'📷 Câmera aberta de novo');}
+function micMuteToggle(){toggleMic().then(()=>{liveUI();try{if(LIVE.full)liveFull(true,true);}catch(e){}});}
+function liveLeaveMe(){FX.avatar=false;camStop();roomPub({t:'liveleave'});LIVE.guests=LIVE.guests.filter(x=>x!==S.uid);liveUI();try{liveFull(LIVE.full,true);}catch(e){}toast('🚪 Você saiu da live');}
 function liveUI(){
   const panes=[$('#livePane'),$('#wLivePane')];const show=NET.on&&LIVE.on;
   const L=show?camLive():[];const host=liveHostId();const hv=L.find(x=>x.id===host);const gs=LIVE.guests.map(id=>L.find(x=>x.id===id)||{id,none:1});
   const opp=show?liveOpp():null;const ov=opp&&L.find(x=>x.id===opp);
   document.body.classList.toggle('lvduo',!!opp);
   const quad=!!(show&&M&&M.duo&&M.d4);
-  const key=[show,hv&&hv.id,opp,ov&&ov.id,gs.map(g=>g.id+(g.none?'-':'')).join(),LIVE.asked,NET.host,LIVE.guests.includes(S.uid),quad,L.map(x=>x.id).join(),LVSM].join('|');
+  const key=[show,hv&&hv.id,opp,ov&&ov.id,gs.map(g=>g.id+(g.none?'-':'')).join(),LIVE.asked,NET.host,LIVE.guests.includes(S.uid),quad,L.map(x=>x.id).join(),LVSM,VOICE.on,FX.avatar].join('|');
   let p2=$('#livePane2');if(quad&&!p2){p2=h('div','livepane lp2');p2.id='livePane2';$('#stage').after(p2);}
   if(p2){p2.style.display=quad?'':'none';if(quad&&p2.dataset.k!==key){p2.dataset.k=key;p2.innerHTML='';p2.append(liveQuadRow(L,1));}}
   panes.forEach(p=>{if(!p)return;p.style.display=show?'':'none';if(!show||p.dataset.k===key)return;p.dataset.k=key;p.innerHTML='';
@@ -4379,8 +4401,10 @@ function liveUI(){
       else if(g.id===S.uid){const x=h('button','lkick lself','✕ Sair');x.title='Sair da live';x.onclick=e=>{e.stopPropagation();liveLeaveMe();};b.append(x);}gw.append(b);});if(gs.length>2)gw.classList.add('many');p.append(gw);}
     const bar=h('div','lbar');
     if(!NET.host&&!LIVE.guests.includes(S.uid)){const a=h('button',null,LIVE.asked?'⏳ Pedido enviado':'🙋📷 Pedir pra abrir câmera');a.onclick=liveAsk;bar.append(a);}
-    if(LIVE.guests.includes(S.uid)){const a=h('button',null,'🚪 Sair da live');a.onclick=liveLeaveMe;bar.append(a);}
-    const sz=h('button',null,LVSM?'📺 Live grande':'🎲 Jogo grande');sz.onclick=e=>{e.stopPropagation();liveSize();};bar.append(sz);
+    if(LIVE.guests.includes(S.uid)){const a=h('button',null,'🚪 Sair da live');a.onclick=liveLeaveMe;bar.append(a);
+      const mm=h('button',VOICE.on?'':'lvoff',VOICE.on?'🎙️ Mudo':'🔇 Som');mm.title=VOICE.on?'Deixar mudo':'Ligar microfone';mm.onclick=e=>{e.stopPropagation();micMuteToggle();};bar.append(mm);
+      const cc=h('button',FX.avatar?'lvoff':'',FX.avatar?'📷 Abrir':'📷 Fechar');cc.title=FX.avatar?'Abrir câmera':'Fechar câmera (fica sua foto)';cc.onclick=e=>{e.stopPropagation();camCloseToggle();};bar.append(cc);}
+    const sz=h('button',null,LVSM?'🔼 Tela grande':'🔽 Tela normal');sz.onclick=e=>{e.stopPropagation();liveSize();};bar.append(sz);
     const f=h('button','pri','⛶ Tela cheia');f.onclick=()=>liveFull(true);bar.append(f);p.append(bar);});
   {const wv=$('#wView');if(wv&&NET.spec&&LIVE.on&&!WT.last&&!wv.querySelector('.wwlive'))wv.innerHTML='<div class="wwait wwlive">🔴 Live no ar — a partida ainda não começou.<br><small>Assista a live aqui em cima e peça pra entrar se quiser.</small></div>';}
   {const wa=$('#wLiveAsk');if(wa){const inL=LIVE.guests.includes(S.uid);wa.style.display=NET.spec&&!inL?'':'none';wa.textContent=LIVE.asked?'⏳ Pedido enviado — aguarde o dono permitir':'🙋📷 Pedir pra abrir minha câmera';}}
@@ -4394,7 +4418,7 @@ function liveFull(on,refresh){
   if(!on||!(NET.on&&LIVE.on)){LIVE.full=false;const fo=$('#liveFull');if(fo)fo.remove();return;}
   LIVE.full=true;const L=camLive(),host=liveHostId(),hv=L.find(x=>x.id===host);
   const opp=liveOpp(),ov=opp&&L.find(x=>x.id===opp);
-  let fo=$('#liveFull');const key=[hv&&hv.id,opp,ov&&ov.id,LIVE.guests.join(),LIVE.asked,L.map(x=>x.id+(x.st&&x.st.id||'')).join()].join('|');if(fo&&fo.dataset.k===key)return;
+  let fo=$('#liveFull');const key=[hv&&hv.id,opp,ov&&ov.id,LIVE.guests.join(),LIVE.asked,VOICE.on,FX.avatar,L.map(x=>x.id+(x.st&&x.st.id||'')).join()].join('|');if(fo&&fo.dataset.k===key)return;
   if(!fo){fo=h('div');fo.id='liveFull';document.body.append(fo);}fo.dataset.k=key;fo.innerHTML='';
   if(opp)fo.append(liveDuo(L,host,opp,1));else if(hv)fo.append(liveVid(hv.st,hv.me));else fo.append(h('div','lnov',`<b>🔴 ${esc(camName(host))}</b><small>ouvindo a live</small>`));
   fo.append(h('div','lftop',`<span class="ltag">🔴 AO VIVO · ${esc(camName(host))}</span>`));fo.querySelector('.lftop').append(ltopEl());
@@ -4404,6 +4428,8 @@ function liveFull(on,refresh){
   const bot=h('div','lfbot');const gb=h('button','giftbtn','🎁');gb.onclick=giftOpen;bot.append(gb);
   ['❤️','😂','🔥','👏','😍','🤩'].forEach(e=>{const b=h('button',null,e);b.onclick=()=>{fly(e,false);roomPub({t:'emo',e});};bot.append(b);});
   if(NET.spec&&!LIVE.guests.includes(S.uid)){const a=h('button','lfask',LIVE.asked?'⏳':'🙋 Entrar');a.onclick=liveAsk;bot.append(a);}
+  if(LIVE.guests.includes(S.uid)){const mm=h('button','lftool',VOICE.on?'🎙️':'🔇');mm.title='Mudo';mm.onclick=micMuteToggle;bot.append(mm);const cc=h('button','lftool',FX.avatar?'🚫':'📷');cc.title='Fechar/abrir câmera';cc.onclick=camCloseToggle;bot.append(cc);}
+  {const tn=h('button','lfnorm','🔽 Tela normal');tn.onclick=()=>liveFull(false);bot.append(tn);}
   fo.append(bot);
 }
 function agTourUI(){const ag=$('#agoraSc');if(!ag)return;const gt=document.querySelector('#games #tourCard');if(gt)gt.remove();
@@ -4463,7 +4489,7 @@ async function camStart(){
 const FX={f:'none',bel:false,st:'none',wait:false,img:null,cv:null,ctx:null,vid:null,iv:0,out:null,parts:[],t0:0};
 const FX_F=[['none','Natural',''],['rosado','Rosado','saturate(1.15) sepia(.12) hue-rotate(-12deg) brightness(1.05)'],['quente','Quente','sepia(.25) saturate(1.3) brightness(1.04)'],['frio','Frio','saturate(.9) hue-rotate(15deg) brightness(1.03) contrast(1.05)'],['vintage','Vintage','sepia(.55) contrast(1.1) brightness(.95)'],['pb','P&B','grayscale(1) contrast(1.15)'],['neon','Neon','saturate(1.9) contrast(1.15) hue-rotate(-20deg)'],['brilho','Iluminar','brightness(1.2) contrast(1.05)'],['drama','Drama','contrast(1.35) saturate(1.2) brightness(.95)']];
 const FX_S=[['none','Nenhum','🚫'],['coroa','Coroa','👑'],['coracao','Corações','💖'],['brilhos','Brilhos','✨'],['festa','Festa','🎉'],['moldura','Moldura','🖼️'],['fogo','Fogo','🔥'],['estrelas','Estrelas','⭐']];
-const fxNeed=()=>FX.f!=='none'||FX.bel||FX.st!=='none'||FX.wait;
+const fxNeed=()=>FX.f!=='none'||FX.bel||FX.st!=='none'||FX.wait||FX.avatar;
 function fxWaitImg(){if(FX.img)return FX.img;const im=new Image();im.src=S.lvWait||'img/mascote.webp';FX.img=im;return im;}
 function fxSwap(nt){const st=CAM.stream;if(!st||!nt)return;const old=st.getVideoTracks()[0];if(old===nt)return;if(old)st.removeTrack(old);st.addTrack(nt);
   CAM.send.forEach(s=>{try{s.replaceTrack(nt);}catch(e){}});
@@ -4476,7 +4502,13 @@ function fxApply(){if(!CAM.stream||!CAM.raw)return;
   else if(!fxNeed()&&FX.iv){clearInterval(FX.iv);FX.iv=0;fxSwap(CAM.raw);try{FX.out.stop();}catch(e){}FX.out=null;FX.vid=null;}
   const rc=document.getElementById('roomCam');if(rc)rc.classList.toggle('nomir',FX.wait);}
 function fxStop(){clearInterval(FX.iv);FX.iv=0;try{FX.out&&FX.out.stop();}catch(e){}FX.out=null;FX.vid=null;FX.wait=false;}
+function fxAvImg(){if(FX.aimg&&FX.aimgS===S.photo)return FX.aimg;const im=new Image();im.src=S.photo||'img/mascote.webp';FX.aimg=im;FX.aimgS=S.photo;return im;}
 function fxDraw(){const c=FX.ctx,cv=FX.cv;if(!c)return;const W=cv.width,H=cv.height,t=(performance.now()-FX.t0)/1000;
+  if(FX.avatar){const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2a1458');g.addColorStop(1,'#0b0620');c.fillStyle=g;c.fillRect(0,0,W,H);
+    const R=Math.min(W,H)*.27,cx=W/2,cy=H*.44,im=fxAvImg();c.save();c.shadowColor='#ffd24a';c.shadowBlur=30+Math.sin(t*3)*10;c.beginPath();c.arc(cx,cy,R+6,0,7);c.fillStyle='#ffd24a';c.fill();c.restore();
+    c.save();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();if(im.complete&&im.naturalWidth){const k=Math.max(2*R/im.naturalWidth,2*R/im.naturalHeight);c.drawImage(im,cx-im.naturalWidth*k/2,cy-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k);}else{c.fillStyle='#4b2a99';c.fillRect(cx-R,cy-R,2*R,2*R);}c.restore();
+    c.textAlign='center';c.fillStyle='#fff';c.font=`900 ${Math.round(W*.07)}px Arial`;c.fillText(S.name||'Jogador',cx,cy+R+W*.11);
+    c.fillStyle='#cfc3f5';c.font=`700 ${Math.round(W*.042)}px Arial`;c.fillText('📷 câmera fechada · ainda na live',cx,cy+R+W*.18);return;}
   if(FX.wait){const im=fxWaitImg();c.fillStyle='#160c34';c.fillRect(0,0,W,H);
     if(im.complete&&im.naturalWidth){const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;c.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);}
     c.fillStyle='rgba(10,4,30,.35)';c.fillRect(0,0,W,H);const bw=W*.78,bh=W*.3,bx=(W-bw)/2,by=H*.36,sc=1+Math.sin(t*3)*.03;
@@ -5126,7 +5158,7 @@ function callLog(peer,info){ // registra a ligação na conversa (só no própri
 }
 async function getMic(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Este navegador não libera o microfone');return null;}
-  try{return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}
+  try{return await navigator.mediaDevices.getUserMedia(MICC);}
   catch(e){modal('Microfone bloqueado','Pra ligar, permita o microfone: toque no cadeado ao lado do endereço do site → Permissões → Microfone → Permitir.',[{t:'OK',pri:1}]);return null;}
 }
 function makePC(){
