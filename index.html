@@ -1681,6 +1681,7 @@ body:has(#roomCam) .nav,body:has(#roomCam) .ajuda-flutuante{visibility:hidden}
   #fxSheet{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(460px,100vw)}
   @keyframes fxup{from{transform:translate(-50%,100%)}to{transform:translateX(-50%)}}
 }
+.pcinst{background:#2ee59d1a;border:1px solid #2ee59d66;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.45;margin-bottom:10px}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -7683,7 +7684,13 @@ function instCard(title,sub){if(document.getElementById('instWel'))return;const 
   const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),250);};
   o.querySelector('.iwgo').onclick=()=>{close();setTimeout(instGo,120);};o.querySelector('.iwno').onclick=close;o.onclick=e=>{if(e.target===o)close();};
   document.body.append(o);sfx&&sfx('gem');}
-function instHow(){const how=IOS?'<ol class="insth"><li>Toque em <b>Compartilhar</b> <span class="ib">⬆️</span> (embaixo da tela, no Safari)</li><li>Role e toque em <b>Adicionar à Tela de Início</b></li><li>Toque em <b>Adicionar</b> — o ícone do Arena aparece junto dos seus apps</li></ol>'
+function instHow(){const PC=!/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+  if(PC){const edge=/Edg\//.test(navigator.userAgent);
+    modal('💻 Instalar a Arena no computador',`<div class="pcinst"><b>Já aparece "Abrir no app" na barra de endereço?</b> Então a Arena <b>já está instalada</b> neste PC — clique nele pra abrir em janela própria. Ela também fica no <b>Menu Iniciar</b> e dá pra fixar na barra de tarefas.</div>
+      <ol class="insth"><li>Na barra de endereço, lá em cima à direita, clique no ícone <b>${edge?'⊞ Aplicativo disponível':'🖥️ Instalar'}</b> (um computador com uma setinha)</li>
+      <li>Ou clique nos <b>${edge?'···':'⋮'}</b> do navegador → <b>${edge?'Aplicativos → Instalar este site como um aplicativo':'Transmitir, salvar e compartilhar → Instalar página como app'}</b></li>
+      <li>Confirme em <b>Instalar</b> — a Arena abre numa janela só dela e ganha um ícone na área de trabalho</li></ol>`+INST_BEN,[{t:'Entendi',pri:1}]);return;}
+  const how=IOS?'<ol class="insth"><li>Toque em <b>Compartilhar</b> <span class="ib">⬆️</span> (embaixo da tela, no Safari)</li><li>Role e toque em <b>Adicionar à Tela de Início</b></li><li>Toque em <b>Adicionar</b> — o ícone do Arena aparece junto dos seus apps</li></ol>'
     :INAPP?'<ol class="insth"><li>Toque nos <b>⋮</b> (três pontinhos) lá em cima</li><li>Toque em <b>Abrir no navegador</b> / <b>Abrir no Chrome</b></li><li>No Chrome, toque em <b>📲 Instalar</b> que aparece aqui no app</li></ol>'
     :'<ol class="insth"><li>No Chrome, toque nos <b>⋮</b> (três pontinhos) lá em cima</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></li><li>Confirme em <b>Instalar</b></li></ol>';
   modal('📲 Colocar o Arena na tela inicial',how+INST_BEN,[{t:'Entendi',pri:1}]);}
