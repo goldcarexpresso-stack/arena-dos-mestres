@@ -3389,9 +3389,16 @@ function thumb(){
   im.src=src;return null;
 }
 function myStatus(){return NET.on?(NET.spec?'assistindo':NET.started?'jogando':'sala'):(typeof M!=='undefined'&&M&&!M.over&&!M.watch&&!M.net?'jogando':'livre');}
-function presence(){if(ROBONAV)return;if(invOn()){if(!OKEY)busPub(TOP.inv+'/'+S.uid,{name:S.name,thumb:thumb(),st:myStatus(),game:NET.on&&NET.game?NET.game.name:null,cos:myCos()});return;}const lvOn=!!(LIVE&&LIVE.on);let live=NET.on&&!NET.spec&&NET.allowSpec!==false&&NET.game&&(NET.started||lvOn||NET.players.length>=2)?{room:NET.room,g:NET.game.id,n:NET.players.map(p=>p.name),w:NET.specs.length,lv:lvOn?1:0,pv:lvOn&&LIVE.priv?1:0,wait:NET.started?0:1}:null;
+/* presença garantida pelo banco (Supabase): cada aparelho avisa que está online e recebe a lista de quem está */
+let ONT=0,ONLV='',ONOFF=0;
+function thumbS(){const t=thumb();if(!t)return null;if(S.thumbSs===t&&S.thumbS)return S.thumbS;const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=48;c.getContext('2d').drawImage(im,0,0,48,48);S.thumbS=c.toDataURL('image/jpeg',.7);S.thumbSs=t;save();}catch(e){}};im.src=t;return null;}
+function onSync(d,force){if(ROBONAV||LOCAL)return;const now=Date.now();if(!force&&now-ONT<9000)return;ONT=now;
+  rkAnon('arena_on',{p_uid:S.uid,p_d:d}).then(arr=>{if(!Array.isArray(arr))return;arr.forEach(o=>{if(o&&o.from&&o.from!==S.uid)try{onLobby(Object.assign({},o,{t:'pres'}));}catch(e){}});});}
+function onOff(){if(ROBONAV||LOCAL)return;rkAnon('arena_on_off',{p_uid:S.uid});}
+function presence(){if(ROBONAV)return;if(invOn()){if(!ONOFF){ONOFF=1;onOff();}onSync(null);if(!OKEY)busPub(TOP.inv+'/'+S.uid,{name:S.name,thumb:thumb(),st:myStatus(),game:NET.on&&NET.game?NET.game.name:null,cos:myCos()});return;}ONOFF=0;const lvOn=!!(LIVE&&LIVE.on);let live=NET.on&&!NET.spec&&NET.allowSpec!==false&&NET.game&&(NET.started||lvOn||NET.players.length>=2)?{room:NET.room,g:NET.game.id,n:NET.players.map(p=>p.name),w:NET.specs.length,lv:lvOn?1:0,pv:lvOn&&LIVE.priv?1:0,wait:NET.started?0:1}:null;
   if(!live&&SOLO.room&&M&&!M.over&&!M.watch)live={room:SOLO.room,g:M.g.id,n:[S.name,M.opp.name+(M.opp.casa?' 🏠':' 🤖')],w:SOLO.specs.length,bot:1};
-  busPub(TOP.lobby,{t:'pres',nv:myLv(),name:S.name,thumb:thumb(),st:myStatus(),game:NET.on&&NET.game?NET.game.name:(M&&!M.over&&!M.watch&&!M.net?M.g.name:null),live,cos:myCos()});}
+  const PD={nv:myLv(),name:S.name,thumb:thumb(),st:myStatus(),game:NET.on&&NET.game?NET.game.name:(M&&!M.over&&!M.watch&&!M.net?M.g.name:null),live,cos:myCos()};
+  busPub(TOP.lobby,Object.assign({t:'pres'},PD));const lvk=JSON.stringify(live);const f=lvk!==ONLV;ONLV=lvk;onSync(Object.assign({},PD,{thumb:thumbS()}),f);}
 function onLobby(o){
   if(o.t==='who'){presence();return;}
   if(o.t==='pres'){cosSet(o.from,o.cos);if(!ONLINE.has(o.from)&&isFr(o.from)&&o.cos&&o.cos.e)showEntrance({id:o.from,name:o.name,photo:o.thumb,cos:o.cos},'entrou no app');ONLINE.set(o.from,{id:o.from,name:o.name||'Jogador',thumb:o.thumb,st:o.st,game:o.game,live:o.live||null,nv:o.nv|0,t:Date.now()});onlineUI();return;}
@@ -4110,7 +4117,7 @@ function netCtx(init){
 function checkRematch(){
   if(NET.host&&NET.rm.size>=NET.players.length){NET.rm=new Set();$('#mod').classList.remove('on');startNetMatch(NET.game);startRound();}
 }
-window.addEventListener('pagehide',()=>{if(NET.on&&NET.room)roomPub({t:'bye'});busPub(TOP.lobby,{t:'off'});});
+window.addEventListener('pagehide',()=>{if(NET.on&&NET.room)roomPub({t:'bye'});busPub(TOP.lobby,{t:'off'});onOff();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)presence();});
 
 /* ========== VOZ AO VIVO ========== */
@@ -7333,7 +7340,7 @@ const brl=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
 function isPrem(){return (S.premAte||0)>Date.now();}
 function invOn(){return !!S.invis&&(!!OKEY||isPrem());}
 function invSet(on){if(on&&!OKEY&&!isPrem()){toast('O modo invisível é do Premium');return;}S.invis=!!on;save();
-  if(S.invis){busPub(TOP.lobby,{t:'off'});toast('👻 Você está invisível');}else{presence();toast('🟢 Você voltou a aparecer online');}premUI();}
+  if(S.invis){busPub(TOP.lobby,{t:'off'});onOff();ONOFF=1;toast('👻 Você está invisível');}else{presence();toast('🟢 Você voltou a aparecer online');}premUI();}
 /* Pix copia-e-cola (BR Code) com valor e código do pedido */
 function pixCode(valor,txid){const f=(id,v)=>id+String(v.length).padStart(2,'0')+v;
   const mai=f('00','br.gov.bcb.pix')+f('01',PIX_CHAVE);
