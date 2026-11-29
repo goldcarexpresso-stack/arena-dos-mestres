@@ -1694,6 +1694,19 @@ body:has(#roomCam) .nav,body:has(#roomCam) .ajuda-flutuante{visibility:hidden}
 .lvfh{display:flex;align-items:center;justify-content:space-between;margin-top:12px}.lvfh b{font-size:13px;color:#ffd24a}
 .lvfh button{padding:6px 12px!important;min-height:0!important;border-radius:999px!important;font-size:12px!important;font-weight:800!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;color:#fff!important;box-shadow:none!important}
 .lvfeed{max-height:140px;overflow:auto;margin-top:6px;padding:6px 8px;border-radius:14px;background:rgba(0,0,0,.25);font-size:13px}.lvfeed .gm{margin:3px 0}.lvfe{color:var(--mut);font-size:12px;text-align:center;padding:8px}
+.lguests.many .lguest{width:72px;height:54px}.lkick.lself{background:#ff2d55!important;color:#fff!important;font-weight:900;padding:0 6px}
+#roomCam .rcg{position:absolute;left:10px;right:10px;bottom:16px;z-index:3;display:flex;gap:7px;justify-content:flex-end}
+#roomCam .rcgt{position:relative;width:min(23%,96px);aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:2px solid #ffd24a;background:#111;box-shadow:0 6px 18px #000a;display:grid;place-items:center}
+#roomCam .rcgt .vfit{position:absolute;inset:0}#roomCam .rcgt .wmk{display:none}
+#roomCam .rcgt small{position:absolute;left:0;right:0;bottom:0;z-index:2;font-size:10.5px;font-weight:800;color:#fff;text-align:center;background:linear-gradient(transparent,#000c);padding:8px 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roomCam .rcgt .lkick{z-index:3}
+@media(min-width:700px){
+  #roomCam.hasg{width:min(900px,96vw)!important}
+  #roomCam.hasg>.vfit{right:auto;width:58%}
+  #roomCam.hasg .rcg{left:auto;right:12px;top:58px;bottom:14px;width:calc(42% - 24px);display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px}
+  #roomCam.hasg .rcgt{width:auto}
+  #roomCam.hasg::after{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,transparent 16%)}
+}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -3707,8 +3720,12 @@ function roomCamUI(){let el=document.getElementById('roomCam');const on=LIVE.on&
   if(!el){el=h('div');el.id='roomCam';document.body.append(el);}
   if(!el.querySelector('video')||el.querySelector('video').srcObject!==CAM.stream){el.innerHTML='';el.append(fitVid(CAM.stream,true));
     el.insertAdjacentHTML('beforeend',`<span class="lvtag">● AO VIVO</span><span class="lvviews"></span><div class="lvwho"><b></b><small></small></div>`);}
+  {const L=camLive(),gs=LIVE.guests.map(id=>L.find(x=>x.id===id)||{id,none:1});const k=gs.map(g=>g.id+(g.none?'-':'')).join();let gw=el.querySelector('.rcg');
+    if(!gw||gw.dataset.k!==k){if(gw)gw.remove();el.classList.toggle('hasg',gs.length>0);if(gs.length){gw=h('div','rcg');gw.dataset.k=k;
+      gs.forEach(g=>{const b=h('div','rcgt');if(!g.none)b.append(fitVid(g.st,false));else b.append(h('span','lnog','📷'));b.append(h('small',null,esc(camName(g.id))));
+        const x=h('button','lkick','✕');x.title='Tirar da live';x.onclick=e=>{e.stopPropagation();liveKick(g.id);setTimeout(roomCamUI,100);};b.append(x);gw.append(b);});el.append(gw);}}}
   el.querySelector('.lvviews').textContent='👁 '+((NET.specs||[]).length);el.querySelector('.lvwho b').textContent=S.name||'Jogador';el.querySelector('.lvwho small').textContent=(NET.game&&NET.game.name)||'Arena dos Mestres';}
-setInterval(()=>{const el=document.getElementById('roomCam');if(el&&(!LIVE.on||!NET.on||NET.started||!$('#mod').classList.contains('on'))){el.remove();$('#mod').classList.remove('livebg');}},500);
+setInterval(()=>{const el=document.getElementById('roomCam');if(el&&(!LIVE.on||!NET.on||NET.started||!$('#mod').classList.contains('on'))){el.remove();$('#mod').classList.remove('livebg');}else if(el)roomCamUI();},1000);
 function joinFromLink(){
   const room=QS.get('sala'),g=gameOf(QS.get('jogo'),QS.get('modo'));if(!room||!g)return;
   try{history.replaceState(null,'',location.pathname);}catch(e){}
@@ -4217,7 +4234,7 @@ setInterval(()=>{if($('#lobby').classList.contains('on'))backCardUI();},1500);
 /* ========== LIVE DENTRO DA SALA DE JOGO ========== */
 // O dono da sala abre a live (câmera dele em destaque). Quem está na sala vê a tela dividida: live em cima, jogo embaixo.
 // Visitantes pedem pra entrar na live; o dono aceita (no máximo 2 convidados em janelinhas).
-const LIVEMAX_=2;const liveMax=()=>(typeof M!=='undefined'&&M&&M.duo)?3:LIVEMAX_;
+const LIVEMAX_=4;const liveMax=()=>LIVEMAX_;
 var LIVE={on:false,guests:[],asked:false,full:false};
 const liveHostId=()=>camHost();
 const liveHas=id=>!!LIVE&&LIVE.on&&(id===liveHostId()||LIVE.guests.includes(id));
@@ -4252,7 +4269,7 @@ function onLiveMsg(o){
     if(!LIVE.guests.includes(S.uid)&&!NET.host&&CAM.on&&NET.spec)camStop();if(!LIVE.on){LIVE.asked=false;LIVE.full=false;}
     if(LIVE.on&&!was&&!NET.host)toast('🔴 O dono da sala abriu uma live!');liveUI();return true;}
   if(o.t==='liveask'){if(!NET.host||NET.spec)return true;const nm=o.name||'Visitante';
-    if(LIVE.on&&LIVE.guests.length>=liveMax()){roomPub({t:'liveno',to:o.from,full:1});toast(nm+' pediu pra abrir a câmera, mas a live já tem 2 convidados');return true;}
+    if(LIVE.on&&LIVE.guests.length>=liveMax()){roomPub({t:'liveno',to:o.from,full:1});toast(nm+' pediu pra abrir a câmera, mas a live já tem '+liveMax()+' convidados');return true;}
     liveReqShow(o.from,nm);return true;}
   if(o.t==='liveno'){if(o.to!==S.uid||!fromHost)return true;LIVE.asked=false;liveUI();toast(o.full?'A live já está cheia (2 convidados)':'O dono da live não aceitou agora');return true;}
   if(o.t==='liveleave'){if(NET.host&&LIVE.guests.includes(o.from)){LIVE.guests=LIVE.guests.filter(x=>x!==o.from);livePub();liveUI();}return true;}
@@ -4282,10 +4299,11 @@ function fitVid(st,mir){const w=h('div','vfit'),b=camVid(st,mir),f=camVid(st,mir
 (function(){const stop=e=>{if(e.target.closest&&e.target.closest('video,canvas,img,.vfit'))e.preventDefault();};
   document.addEventListener('contextmenu',stop);document.addEventListener('dragstart',stop);
   const hide=on=>document.body.classList.toggle('capblk',on);
-  document.addEventListener('visibilitychange',()=>hide(document.hidden));window.addEventListener('blur',()=>{if(document.querySelector('.vfit'))hide(true);});window.addEventListener('focus',()=>hide(false));
+  document.addEventListener('visibilitychange',()=>hide(document.hidden));window.addEventListener('focus',()=>hide(false));['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(e.key!=='PrintScreen')hide(false);},{passive:true}));
   document.addEventListener('keyup',e=>{if(e.key==='PrintScreen'){try{navigator.clipboard.writeText('🔒 Conteúdo protegido · Arena dos Mestres');}catch(x){}hide(true);setTimeout(()=>hide(false),1500);toast('🔒 Print bloqueado nas lives');}});
   document.addEventListener('keydown',e=>{if(e.key==='PrintScreen'||((e.metaKey||e.ctrlKey)&&e.shiftKey&&/^[345sS]$/.test(e.key)))hide(true);});})();
 function liveVid(st,mir){const w=fitVid(st,mir);w.classList.add('lvid');return w;}
+function liveLeaveMe(){camStop();roomPub({t:'liveleave'});LIVE.guests=LIVE.guests.filter(x=>x!==S.uid);liveUI();try{liveFull(LIVE.full,true);}catch(e){}toast('🚪 Você saiu da live');}
 function liveUI(){
   const panes=[$('#livePane'),$('#wLivePane')];const show=NET.on&&LIVE.on;
   const L=show?camLive():[];const host=liveHostId();const hv=L.find(x=>x.id===host);const gs=LIVE.guests.map(id=>L.find(x=>x.id===id)||{id,none:1});
@@ -4301,10 +4319,11 @@ function liveUI(){
     else if(opp)main.append(liveDuo(L,host,opp));else if(hv){main.append(liveVid(hv.st,hv.me));}else main.append(h('div','lnov',`<b>🔴 ${esc(camName(host))}</b><small>${NET.spec?'Live com vídeo cheia — você está ouvindo':'câmera carregando…'}</small>`));
     main.append(h('span','ltag','🔴 AO VIVO · '+esc(camName(host))));main.onclick=()=>liveFull(true);p.append(main);
     if(gs.length){const gw=h('div','lguests');gs.forEach(g=>{const b=h('div','lguest');if(!g.none)b.append(liveVid(g.st,g.me));else b.append(h('span','lnog','📷'));b.append(h('small',null,esc(camName(g.id))));
-      if(NET.host&&!NET.spec){const x=h('button','lkick','✕');x.title='Tirar da live';x.onclick=e=>{e.stopPropagation();liveKick(g.id);};b.append(x);}gw.append(b);});p.append(gw);}
+      if(NET.host&&!NET.spec){const x=h('button','lkick','✕');x.title='Tirar da live';x.onclick=e=>{e.stopPropagation();liveKick(g.id);};b.append(x);}
+      else if(g.id===S.uid){const x=h('button','lkick lself','✕ Sair');x.title='Sair da live';x.onclick=e=>{e.stopPropagation();liveLeaveMe();};b.append(x);}gw.append(b);});if(gs.length>2)gw.classList.add('many');p.append(gw);}
     const bar=h('div','lbar');
     if(!NET.host&&!LIVE.guests.includes(S.uid)){const a=h('button',null,LIVE.asked?'⏳ Pedido enviado':'🙋📷 Pedir pra abrir câmera');a.onclick=liveAsk;bar.append(a);}
-    if(LIVE.guests.includes(S.uid)){const a=h('button',null,'🚪 Sair da live');a.onclick=()=>{camStop();roomPub({t:'liveleave'});LIVE.guests=LIVE.guests.filter(x=>x!==S.uid);liveUI();};bar.append(a);}
+    if(LIVE.guests.includes(S.uid)){const a=h('button',null,'🚪 Sair da live');a.onclick=liveLeaveMe;bar.append(a);}
     const sz=h('button',null,LVSM?'📺 Live grande':'🎲 Jogo grande');sz.onclick=e=>{e.stopPropagation();liveSize();};bar.append(sz);
     const f=h('button','pri','⛶ Tela cheia');f.onclick=()=>liveFull(true);bar.append(f);p.append(bar);});
   {const wv=$('#wView');if(wv&&NET.spec&&LIVE.on&&!WT.last&&!wv.querySelector('.wwlive'))wv.innerHTML='<div class="wwait wwlive">🔴 Live no ar — a partida ainda não começou.<br><small>Assista a live aqui em cima e peça pra entrar se quiser.</small></div>';}
