@@ -7490,9 +7490,9 @@ async function cloudAfterLogin(){
   cloudUI();}
 function cloudUI(){const el=$('#cloudCard');if(!el)return;
   if(CL.ses){el.innerHTML=`<b class="ct">☁️ Conta salva na nuvem</b><div style="color:var(--mut);font-size:13px;margin:6px 0 10px">Conectado como <b style="color:var(--txt)">${esc(CL.ses.email)}</b><br>${CL.err?'⚠️ '+esc(CL.err):CL.last?'Última vez salvo: '+new Date(CL.last).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Saldo, acessórios e perfil são salvos sozinhos.'}</div>
-      <div class="row"><button id="clNow" class="pri">☁️ Salvar agora</button><button id="clOut">Sair da conta</button></div>`;
+      <div class="row"><button id="clNow" class="pri" style="width:100%">☁️ Salvar agora</button></div>`;
     el.querySelector('#clNow').onclick=async()=>{await cloudPush();toast(CL.err?CL.err:'Salvo na nuvem ✅');};
-    el.querySelector('#clOut').onclick=sairPerg;
+
     return;}
   el.innerHTML=`<b class="ct">☁️ Salve sua conta</b><div style="color:var(--mut);font-size:13px;margin:6px 0 10px">Entre com e-mail e senha pra não perder saldo, acessórios e perfil se trocar de celular.</div>
     <input type="email" id="clEm" placeholder="Seu e-mail" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false"><div style="position:relative;margin-top:8px"><input type="password" id="clPw" placeholder="Senha (mínimo 6)" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" style="padding-right:52px"><button type="button" id="clEye" aria-label="Ver senha" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;padding:6px">👁️</button></div>
