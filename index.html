@@ -1746,6 +1746,9 @@ body:has(#roomCam) .nav,body:has(#roomCam) .ajuda-flutuante{visibility:hidden}
 .lvvlist{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
 .lvvr{display:flex;align-items:center;gap:10px;padding:8px 10px!important;border-radius:14px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;text-align:left;color:#fff!important;min-height:0!important;box-shadow:none!important}
 .lvvr .av{width:42px;height:42px;flex:0 0 auto}.lvvr b{display:block;font-size:14px}.lvvr small{color:var(--mut);font-size:11.5px}
+body.lvdesk #livePane .lmain{height:38px!important;min-height:0!important;max-height:none!important;background:transparent}
+body.lvdesk #livePane .lvs{display:none}body.lvdesk #livePane{background:rgba(0,0,0,.35)}
+body.lvdesk #livePane .lhalf .lnm{bottom:8px;font-size:14px}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -4383,10 +4386,20 @@ function onLiveMsg(o){
   if(o.t==='liveleave'){if(NET.host)lqDel(o.from);if(NET.host&&LIVE.guests.includes(o.from)){LIVE.guests=LIVE.guests.filter(x=>x!==o.from);livePub();liveUI();}return true;}
   return false;}
 function liveOpp(){const host=liveHostId();if(!NET.players||NET.players.length!==2)return null;const o=NET.players.find(p=>p.id!==host);return o?o.id:null;}
-function liveDuo(L,host,opp,full){const d=h('div','lduo');[host,opp].forEach(id=>{const v=L.find(x=>x.id===id);const half=h('div','lhalf');
+function liveDuo(L,host,opp,full){const d=h('div','lduo');[host,opp].forEach(id=>{const v=L.find(x=>x.id===id);const half=h('div','lhalf');half.dataset.me=id===S.uid?'1':'0';
     if(v)half.append(liveVid(v.st,v.me));else half.append(h('div','lnov',`<b style="font-size:26px">📷</b><small>${id===host?'câmera carregando…':'câmera desligada'}</small>`));
     half.append(h('div','lnm',(id===host?'🔴 ':'')+esc(camName(id))));d.append(half);});
   d.append(h('div','lvs','VS'));return d;}
+/* PC: na partida com live, cada câmera vai pra um lado do tabuleiro — o adversário no canto de cima à esquerda, você no canto de baixo à direita */
+function lvDesk(){const lp=$('#livePane');const on=innerWidth>=1000&&document.body.classList.contains('lvduo')&&$('#match')&&$('#match').classList.contains('on')&&!LIVE.full&&lp&&lp.style.display!=='none';
+  document.body.classList.toggle('lvdesk',!!on);const hs=lp?[...lp.querySelectorAll('.lduo .lhalf')]:[];
+  if(!on){hs.forEach(x=>x.removeAttribute('style'));return;}
+  const st=$('#stage');const bd=[...st.querySelectorAll('canvas,.bd,.board,table,.l4b,.mmg')].find(e=>e.offsetWidth>200)||st;const r=bd.getBoundingClientRect();
+  const side=Math.min(r.left,innerWidth-r.right)-36;if(side<140){document.body.classList.remove('lvdesk');hs.forEach(x=>x.removeAttribute('style'));return;}
+  let H=Math.min(r.height*.62,side*4/3,420),W=Math.round(H*.75);if(W>side){W=side;H=W*4/3;}
+  hs.forEach(x=>{const me=x.dataset.me==='1';const L=me?r.right+18:r.left-18-W,T=Math.max(8,Math.min(me?r.bottom-H:r.top,innerHeight-H-90));
+    x.style.cssText=`position:fixed;left:${Math.round(L)}px;top:${Math.round(T)}px;width:${Math.round(W)}px;height:${Math.round(H)}px;flex:none;border-radius:18px;border:3px solid ${me?'#29b6ff':'#ff2d55'};box-shadow:0 10px 34px #000c,0 0 22px ${me?'#29b6ff66':'#ff2d5566'};z-index:40`;});}
+addEventListener('resize',lvDesk);addEventListener('scroll',lvDesk,{passive:true});document.addEventListener('scroll',lvDesk,{passive:true,capture:true});setInterval(lvDesk,400);
 let LVSM=false;try{LVSM=localStorage.getItem('arena_lvsm')==='1';}catch(e){}
 function liveSize(){LVSM=!LVSM;try{localStorage.setItem('arena_lvsm',LVSM?'1':'0');}catch(e){}document.body.classList.toggle('lvsm',LVSM);liveUI();toast(LVSM?'🎲 Jogo grande — a live ficou pequena':'📺 Live grande');}
 document.addEventListener('DOMContentLoaded',()=>document.body.classList.toggle('lvsm',LVSM));setTimeout(()=>document.body.classList.toggle('lvsm',LVSM),0);
