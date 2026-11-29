@@ -1666,6 +1666,11 @@ body[data-sc="match"]::before,body[data-sc="watch"]::before{background:linear-gr
 .fxpick{padding:8px 14px!important;border-radius:999px!important;font-size:13px!important;min-height:0!important}
 .fxgo{width:100%;margin-top:12px;padding:13px!important;border-radius:16px!important;font-weight:900!important;font-size:15px!important;background:linear-gradient(90deg,#ffd24a,#ff9f1a)!important;color:#2a0a3a!important;border:0!important}
 .fxgo.on{background:linear-gradient(90deg,#2ee59d,#0ab36b)!important}
+.wmk{position:absolute;inset:-20%;z-index:3;pointer-events:none;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;transform:rotate(-24deg);animation:wmkd 18s linear infinite alternate}
+.wmk span{font-size:12px;font-weight:800;color:rgba(255,255,255,.16);text-shadow:0 0 2px rgba(0,0,0,.25);white-space:nowrap;padding:22px 18px;letter-spacing:.5px}
+@keyframes wmkd{from{transform:rotate(-24deg) translate(-4%,-3%)}to{transform:rotate(-24deg) translate(4%,3%)}}
+video,img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}
+body.capblk .vfit video,body.capblk #roomCam,body.capblk img.bimg{filter:blur(28px) brightness(.4)!important}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -4208,7 +4213,16 @@ function liveQuadRow(L,which){const D=M.d4,host=liveHostId(),base=NET.spec?0:D.m
 async function matchShare(){if(!NET.on||!NET.room)return toast('Compartilhar funciona em partida online');
   const url=roomLink(),g=NET.game?NET.game.name:'um jogo';const txt=`🎮 Tô jogando ${g} agora na Arena dos Mestres! Vem assistir ao vivo e desafiar o vencedor 👉 `;
   window.open('https://wa.me/?text='+encodeURIComponent(txt+url),'_blank');toast('📲 Abrindo o WhatsApp — a partida continua aqui');}
-function fitVid(st,mir){const w=h('div','vfit'),b=camVid(st,mir),f=camVid(st,mir);b.classList.add('vbg');f.classList.add('vfg');w.append(b,f);return w;}
+function wmkTxt(){return `${S.name||'Jogador'} · ${String(S.uid||'').slice(-6).toUpperCase()} · ${new Date().toLocaleDateString('pt-BR')}`;}
+function fitVid(st,mir){const w=h('div','vfit'),b=camVid(st,mir),f=camVid(st,mir);b.classList.add('vbg');f.classList.add('vfg');w.append(b,f);
+  const wm=h('div','wmk');wm.innerHTML=Array(8).fill(`<span>${esc(wmkTxt())}</span>`).join('');w.append(wm);return w;}
+/* anti-print: no celular o sistema não deixa bloquear; aqui dificultamos e marcamos quem vazou */
+(function(){const stop=e=>{if(e.target.closest&&e.target.closest('video,canvas,img,.vfit'))e.preventDefault();};
+  document.addEventListener('contextmenu',stop);document.addEventListener('dragstart',stop);
+  const hide=on=>document.body.classList.toggle('capblk',on);
+  document.addEventListener('visibilitychange',()=>hide(document.hidden));window.addEventListener('blur',()=>{if(document.querySelector('.vfit'))hide(true);});window.addEventListener('focus',()=>hide(false));
+  document.addEventListener('keyup',e=>{if(e.key==='PrintScreen'){try{navigator.clipboard.writeText('🔒 Conteúdo protegido · Arena dos Mestres');}catch(x){}hide(true);setTimeout(()=>hide(false),1500);toast('🔒 Print bloqueado nas lives');}});
+  document.addEventListener('keydown',e=>{if(e.key==='PrintScreen'||((e.metaKey||e.ctrlKey)&&e.shiftKey&&/^[345sS]$/.test(e.key)))hide(true);});})();
 function liveVid(st,mir){const w=fitVid(st,mir);w.classList.add('lvid');return w;}
 function liveUI(){
   const panes=[$('#livePane'),$('#wLivePane')];const show=NET.on&&LIVE.on;
