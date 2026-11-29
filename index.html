@@ -1671,6 +1671,16 @@ body[data-sc="match"]::before,body[data-sc="watch"]::before{background:linear-gr
 @keyframes wmkd{from{transform:rotate(-24deg) translate(-4%,-3%)}to{transform:rotate(-24deg) translate(4%,3%)}}
 video,img,canvas{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}
 body.capblk .vfit video,body.capblk #roomCam,body.capblk img.bimg{filter:blur(28px) brightness(.4)!important}
+/* live da sala: palco escuro inteiro, sem o app aparecendo por trás */
+body:has(#roomCam)::before{content:"";position:fixed;inset:0;z-index:28;background:radial-gradient(circle at 50% 30%,#2a1458,#0b0620 70%)}
+body:has(#roomCam) .nav,body:has(#roomCam) .ajuda-flutuante{visibility:hidden}
+@media(min-width:700px){
+  #roomCam{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(460px,100vw);height:60vh;border-radius:0 0 26px 26px;box-shadow:0 0 0 1px #ffffff1a,0 20px 60px #000c}
+  #mod.livebg{align-items:flex-end!important}
+  #mod.livebg .box{max-width:460px!important;width:460px;border-radius:24px 24px 0 0!important;max-height:40vh!important}
+  #fxSheet{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(460px,100vw)}
+  @keyframes fxup{from{transform:translate(-50%,100%)}to{transform:translateX(-50%)}}
+}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
