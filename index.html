@@ -1753,6 +1753,7 @@ body.lvdesk #livePane .lhalf .lnm{bottom:8px;font-size:14px}
 .pdots{position:absolute;top:12px;right:12px;width:40px;height:40px;padding:0!important;min-height:0!important;border-radius:50%!important;font-size:24px!important;font-weight:900!important;line-height:1;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.25)!important;color:#fff!important;box-shadow:none!important}
 .wtog{display:flex;gap:8px;margin-top:12px}.wtog button{flex:1;padding:11px 6px!important;min-height:0!important;border-radius:14px!important;font-size:13px!important;font-weight:900!important;background:rgba(255,255,255,.08)!important;border:1.5px solid rgba(255,255,255,.2)!important;color:#fff!important;box-shadow:none!important}
 .wtog button.on{background:linear-gradient(180deg,#2ee59d,#0ab36b)!important;border-color:#2ee59d!important;color:#022!important}
+.mpk-note{margin-top:10px;font-size:12.5px;color:var(--mut);background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -3736,7 +3737,7 @@ function renderRoom(){
     <div class="rmact2"><a class="rmp rmw" href="https://wa.me/?text=${encodeURIComponent(msg+link)}" target="_blank" rel="noopener"><b>💬</b>WhatsApp</a><button class="rmp" id="cpL"><b>🔗</b>Copiar</button><button class="rmp" id="invOn"><b>🟢</b>Chamar</button></div>
     ${LIVE.on?`<div class="lvtools"><button id="fxOpen"><i>✨</i><span>Efeitos</span></button><button id="fxWait" class="${FX.wait?'on':''}"><i>${FX.wait?'▶️':'⏸️'}</i><span>${FX.wait?'Voltar':'Espera'}</span></button><button id="${LIVE.priv?'pvOff':'pvOn'}" class="${LIVE.priv?'on':''} ${!LIVE.priv&&!canPrivLive()?'lock':''}"><i>${LIVE.priv?'🌍':'🔒'}</i><span>${LIVE.priv?'Abrir':'Privada'}</span></button><button id="lvRoom" class="end"><i>⏹️</i><span>Encerrar</span></button></div>
       ${LIVE.priv?`<div class="pvbox"><div><small>🔒 LIVE PRIVADA · código</small><b>${LIVE.code}</b></div><button id="pvShare">📤 Mandar código</button></div>`:''}
-      ${FX.wait?`<div class="wtog"><button id="wMicT" class="${FX.wMic!==false?'on':''}">${FX.wMic!==false?'🎙️ Som ao vivo: ligado':'🔇 Som ao vivo: desligado'}</button><button id="wMusT" class="${FX.wMus?'on':''}">${FX.wMus?'🎵 Música: tocando':'🎵 Música de fundo'}</button></div>`:''}
+      ${FX.wait?`<div class="wtog"><button id="wMicT" class="${FX.wMic!==false?'on':''}">${FX.wMic!==false?'🎙️ Som ao vivo: ligado':'🔇 Som ao vivo: desligado'}</button><button id="wMusT" class="${FX.wMus?'on':''}">${FX.wMus==='ext'?'🎧 Música do celular':FX.wMus?'🎶 Música: tocando':'🎵 Música de fundo anima a live'}</button></div>`:''}
       <div class="lvfh"><b>💬 Conversas da live</b><button id="lvClr">🧹 Limpar</button></div><div id="lvFeed" class="lvfeed"></div><small class="rmhint">🔴 Você está ao vivo em "Lives nos jogos" · seus convites avisam que é live</small>`
     :`<button id="lvRoom" class="rmlive"><i>🎥</i> Fazer live enquanto espera</button>`}</div>`:''}
     <div class="lbl">Jogadores na sala (${NET.players.length}/${NET.max})</div><div id="rl"></div>`;
@@ -3757,7 +3758,7 @@ function renderRoom(){
   setTimeout(lvFeedUI,0);
   const fxw=body.querySelector('#fxWait');if(fxw)fxw.onclick=()=>{if(!CAM.on||!CAM.stream){toast('📷 Ligue a câmera pra usar a tela de espera');return;}FX.wait=!FX.wait;fxApply();waitAudio();renderRoom();toast(FX.wait?'⏸️ Tela de espera no ar':'▶️ Câmera de volta');};
   const wmi=body.querySelector('#wMicT');if(wmi)wmi.onclick=()=>{FX.wMic=FX.wMic===false;waitAudio();renderRoom();toast(FX.wMic!==false?'🎙️ Som ao vivo ligado':'🔇 Som ao vivo desligado');};
-  const wmu=body.querySelector('#wMusT');if(wmu)wmu.onclick=async()=>{FX.wMus=!FX.wMus;await waitAudio();renderRoom();toast(FX.wMus?'🎵 Música de fundo tocando pra quem assiste':'🎵 Música desligada');};
+  const wmu=body.querySelector('#wMusT');if(wmu)wmu.onclick=()=>musPick();
   roomCamUI();
   const pvo=body.querySelector('#pvOn');if(pvo)pvo.onclick=()=>{if(!canPrivLive()){modal('🔒 Live privada',`Libera no <b>nível 5 (Desafiante)</b> ou com <b>👑 Premium</b>.<br><br>Você está no nível ${myLv()} — faltam ${Math.max(0,lvT(5)-xpOf())} XP. Vitória vale +30 XP.`,[{t:'👑 Ver Premium',pri:1,f:()=>{go('wallet');setTimeout(()=>shopOpen('prem'),200);}},{t:'Voltar à sala',f:renderRoom}]);return;}
     LIVE.priv=true;LIVE.code=String(Math.floor(1000+Math.random()*9000));presence();renderRoom();toast('🔒 Live privada — só entra quem tiver o código');};
@@ -4308,7 +4309,7 @@ async function onRtc(o){
 }
 /* áudio limpo: filtro de graves/ruído, realce de voz, compressor e portão de ruído */
 const MICC={audio:{echoCancellation:{ideal:true},noiseSuppression:{ideal:true},autoGainControl:{ideal:true},channelCount:{ideal:1},sampleRate:{ideal:48000},sampleSize:{ideal:16}}};
-function cleanMic(raw){try{const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC({sampleRate:48000});const src=ac.createMediaStreamSource(raw);
+function cleanMic(raw){try{const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC({sampleRate:48000});let src=ac.createMediaStreamSource(raw);let musM=false;
   const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=90;hp.Q.value=.7;
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=11000;
   const pr=ac.createBiquadFilter();pr.type='peaking';pr.frequency.value=3000;pr.Q.value=1;pr.gain.value=3;
@@ -4316,8 +4317,12 @@ function cleanMic(raw){try{const AC=window.AudioContext||window.webkitAudioConte
   const gate=ac.createGain();gate.gain.value=1;const an=ac.createAnalyser();an.fftSize=1024;const buf=new Float32Array(an.fftSize);
   const micG=ac.createGain();micG.gain.value=1;src.connect(micG);micG.connect(hp);hp.connect(lp);lp.connect(pr);pr.connect(cp);cp.connect(gate);cp.connect(an);const dst=ac.createMediaStreamDestination();gate.connect(dst);
   let open=0;const iv=setInterval(()=>{an.getFloatTimeDomainData(buf);let r=0;for(let i=0;i<buf.length;i++)r+=buf[i]*buf[i];r=Math.sqrt(r/buf.length);const db=20*Math.log10(r+1e-9);
-    if(db>-52)open=Date.now();const want=Date.now()-open<350?1:.06;gate.gain.setTargetAtTime(want,ac.currentTime,want>.5?.01:.12);},40);
-  const out=dst.stream;out.__ac=ac;out.__dst=dst;out.__micG=micG;out.__raw=raw;out.__stop=()=>{clearInterval(iv);try{ac.close();}catch(e){}raw.getTracks().forEach(t=>t.stop());};
+    if(db>-52||musM)open=Date.now();const want=Date.now()-open<350?1:.06;gate.gain.setTargetAtTime(want,ac.currentTime,want>.5?.01:.12);},40);
+  const out=dst.stream;out.__ac=ac;out.__dst=dst;out.__micG=micG;out.__raw=raw;
+  /* modo música: capta o som que sai do celular (Spotify, YouTube…) sem o filtro que apaga música */
+  out.__setMus=async on=>{if(on===musM)return;try{const nr=await navigator.mediaDevices.getUserMedia(on?{audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:{ideal:1},sampleRate:{ideal:48000}}}:MICC);
+    const ns=ac.createMediaStreamSource(nr);try{src.disconnect();}catch(e){}ns.connect(micG);out.__raw.getTracks().forEach(t=>t.stop());out.__raw=nr;raw=nr;src=ns;musM=on;
+    hp.frequency.value=on?35:90;lp.frequency.value=on?16000:11000;pr.gain.value=on?0:3;cp.ratio.value=on?2:4;}catch(e){toast('Não deu pra trocar o modo do microfone');}};out.__stop=()=>{clearInterval(iv);try{ac.close();}catch(e){}(out.__raw||raw).getTracks().forEach(t=>t.stop());};
   if(ac.state==='suspended')ac.resume().catch(()=>{});return out;}catch(e){return raw;}}
 /* tela de espera: som ao vivo liga/desliga e música de fundo pra quem assiste */
 const WMUS={iv:0,g:null,i:0};
@@ -4334,9 +4339,19 @@ function bgMusic(on){const st=VOICE.stream;clearInterval(WMUS.iv);WMUS.iv=0;if(W
     if(k%2===1)hat(t);
     if(k===2||k===5||k===7)tone(F(c[(k+i)%4]+12),t,beat*.9,'triangle',.06);};
   step();WMUS.iv=setInterval(step,beat*1000);}
-async function waitAudio(){if(!FX.wait){bgMusic(false);waitMicSet(true);return;}
+function musPick(){const back=()=>{if(NET.on&&NET.host&&!NET.started)setTimeout(renderRoom,80);};
+  const ext=async(url,nm)=>{FX.wMus='ext';await waitAudio();back();toast('🎵 Abrindo o '+nm+' — dê play e volte pra cá');setTimeout(()=>{location.href=url;},400);};
+  modal('🎵 Música de fundo anima a live','Escolha o que vai tocar pra quem está assistindo:<div class="mpk-note">Com <b>Spotify / YouTube</b>, a música toca no seu celular e a live capta o som pelo microfone — deixe o volume do celular alto.</div>',[
+    {t:'🎶 Música da Arena (lo-fi)',pri:1,f:async()=>{FX.wMus=true;await waitAudio();back();toast('🎶 Música da Arena tocando pra quem assiste');}},
+    {t:'🟢 Spotify',f:()=>ext('https://open.spotify.com/','Spotify')},
+    {t:'🔴 YouTube Music',f:()=>ext('https://music.youtube.com/','YouTube Music')},
+    {t:'▶️ YouTube',f:()=>ext('https://m.youtube.com/','YouTube')},
+    {t:'🎧 Outro app (já está tocando)',f:async()=>{FX.wMus='ext';await waitAudio();back();toast('🎧 Captando a música do celular pra live');}},
+    {t:FX.wMus?'🔇 Desligar música':'Cancelar',f:async()=>{if(FX.wMus){FX.wMus=false;await waitAudio();toast('🎵 Música desligada');}back();}}]);}
+async function waitAudio(){if(!FX.wait){bgMusic(false);waitMicSet(true);if(VOICE.stream&&VOICE.stream.__setMus)VOICE.stream.__setMus(false);return;}
   if((FX.wMus)&&!VOICE.stream){await toggleMic();}if(VOICE.stream&&FX.wMus&&!VOICE.on){VOICE.on=true;VOICE.stream.getAudioTracks().forEach(t=>t.enabled=true);voiceUI();}
-  waitMicSet(FX.wMic!==false);bgMusic(!!FX.wMus);}
+  const ext=FX.wait&&FX.wMus==='ext';if(VOICE.stream&&VOICE.stream.__setMus)await VOICE.stream.__setMus(ext);
+  waitMicSet(FX.wMic!==false||ext);bgMusic(FX.wMus===true);}
 function stopMic(st){if(!st)return;try{bgMusic(false);}catch(e){}if(st.__stop)st.__stop();st.getTracks().forEach(t=>t.stop());}
 async function toggleMic(){
   if(!VOICE.stream){
@@ -4595,7 +4610,9 @@ function fxDraw(){const c=FX.ctx,cv=FX.cv;if(!c)return;const W=cv.width,H=cv.hei
     c.fillStyle='rgba(10,4,30,.35)';c.fillRect(0,0,W,H);const bw=W*.78,bh=W*.3,bx=(W-bw)/2,by=H*.36,sc=1+Math.sin(t*3)*.03;
     c.save();c.translate(W/2,by+bh/2);c.scale(sc,sc);c.fillStyle='rgba(20,8,50,.82)';c.strokeStyle='#ffd24a';c.lineWidth=W*.012;c.beginPath();c.roundRect(-bw/2,-bh/2,bw,bh,W*.06);c.fill();c.stroke();
     c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffd24a';c.font=`900 ${Math.round(W*.1)}px Arial`;c.fillText('⏸ VOLTO JÁ!',0,-bh*.14);
-    c.fillStyle='#fff';c.font=`700 ${Math.round(W*.042)}px Arial`;c.fillText('A live continua · fica aí '+'.'.repeat(1+Math.floor(t*2)%3),0,bh*.24);c.restore();return;}
+    c.fillStyle='#fff';c.font=`700 ${Math.round(W*.042)}px Arial`;c.fillText('A live continua · fica aí '+'.'.repeat(1+Math.floor(t*2)%3),0,bh*.24);c.restore();
+    if(FX.wMus){const mx=W/2,my=by+bh+W*.16;c.save();c.fillStyle='rgba(20,8,50,.8)';c.beginPath();c.roundRect(mx-W*.26,my-W*.07,W*.52,W*.1,W*.05);c.fill();for(let i=0;i<5;i++){const hh=W*.012+Math.abs(Math.sin(t*6+i*1.3))*W*.045;c.fillStyle=['#ff5ac8','#ffd24a','#2ee59d','#29b6ff','#b45cff'][i];c.fillRect(mx-W*.22+i*W*.022,my-hh/2-W*.02,W*.014,hh);}c.fillStyle='#fff';c.font=`800 ${Math.round(W*.038)}px Arial`;c.textAlign='left';c.fillText('🎵 música rolando',mx-W*.09,my-W*.008);c.restore();}
+    return;}
   const v=FX.vid;if(!v||v.readyState<2)return;const ff=(FX_F.find(x=>x[0]===FX.f)||FX_F[0])[2];
   c.filter=ff||'none';c.drawImage(v,0,0,W,H);
   if(FX.bel){c.filter=`${ff} blur(${Math.max(2,Math.round(W/150))}px) brightness(1.08)`;c.globalAlpha=.45;c.drawImage(v,0,0,W,H);c.globalAlpha=1;}
