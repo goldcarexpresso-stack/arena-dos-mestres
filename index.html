@@ -1750,6 +1750,7 @@ body:has(#roomCam) .nav,body:has(#roomCam) .ajuda-flutuante{visibility:hidden}
 body.lvdesk #livePane .lmain{height:38px!important;min-height:0!important;max-height:none!important;background:transparent}
 body.lvdesk #livePane .lvs{display:none}body.lvdesk #livePane{background:rgba(0,0,0,.35)}
 body.lvdesk #livePane .lhalf .lnm{bottom:8px;font-size:14px}
+.pdots{position:absolute;top:12px;right:12px;width:40px;height:40px;padding:0!important;min-height:0!important;border-radius:50%!important;font-size:24px!important;font-weight:900!important;line-height:1;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.25)!important;color:#fff!important;box-shadow:none!important}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -3803,6 +3804,7 @@ function onRoom(o){
   if(NET.spec){onRoomSpec(o);return;}
   if(o.t==='watch'){if(!NET.host)return;
     if(!NET.allowSpec||isBlk(o.from)){roomPub({t:'nowatch',to:o.from});return;}
+    {const bu=banUntil(o.from);if(bu!=null){roomPub({t:'nowatch',to:o.from,ban:bu});return;}}
     if(LIVE.on&&LIVE.priv&&!NET.specs.some(x=>x.id===o.from)&&String((o.info&&o.info.code)||'')!==LIVE.code){roomPub({t:'nowatch',to:o.from,priv:1});return;}
     if(NET.specs.length>=MAXSPEC&&!NET.specs.some(x=>x.id===o.from)){roomPub({t:'nowatch',to:o.from,full:1});return;}
     {const inv=!!(o.info&&o.info.inv),nm=(o.info&&o.info.name)||'Jogador',ph=(o.info&&o.info.photo)||null;
@@ -4006,7 +4008,7 @@ function leaveWatch(send){if(send&&NET.room)roomPub({t:'unwatch'});voiceClose();
   Object.assign(NET,{on:false,spec:false,host:false,room:null,players:[],started:false,specs:[],queue:[],allowSpec:true,specMic:true,speak:[]});MICON.clear();
   setTimeout(()=>{if(r&&NET.room!==r)busUnsub(TOP.room(r));},400);presence();}
 function onRoomSpec(o){
-  if(o.t==='nowatch'){if(o.to!==S.uid)return;leaveWatch(false);go('lobby');if(o.priv){modal('🔒 Live privada','O código não confere. Peça o código de 4 números pra quem está na live.',[{t:'OK',pri:1}]);return;}modal(o.full?'🪑 Plateia cheia':'🔒 Partida fechada',o.full?`Essa partida já tem ${MAXSPEC} pessoas assistindo. Tente outra ao vivo!`:'Quem está jogando não liberou a plateia nessa partida.',[{t:'OK',pri:1}]);return;}
+  if(o.t==='nowatch'){if(o.to!==S.uid)return;leaveWatch(false);go('lobby');if(o.ban!=null){modal('🚫 Você foi removido',o.ban===0?'O dono desta sala tirou você das lives e salas dele de forma <b>permanente</b>.':`O dono desta sala tirou você das lives e salas dele até <b>${new Date(o.ban).toLocaleDateString('pt-BR')}</b>.`,[{t:'OK',pri:1}]);return;}if(o.priv){modal('🔒 Live privada','O código não confere. Peça o código de 4 números pra quem está na live.',[{t:'OK',pri:1}]);return;}modal(o.full?'🪑 Plateia cheia':'🔒 Partida fechada',o.full?`Essa partida já tem ${MAXSPEC} pessoas assistindo. Tente outra ao vivo!`:'Quem está jogando não liberou a plateia nessa partida.',[{t:'OK',pri:1}]);return;}
   if(o.t==='roster'){if(Array.isArray(o.players))NET.players=o.players;rosterExtra(o);
     if(NET.players.some(p=>p.id===S.uid)){clearInterval(WT.joinT);NET.spec=false;NET.started=false;toast('✋ Sua vez! Você entra na próxima partida');presence();return;}
     if(NET.specs.some(x=>x.id===S.uid))clearInterval(WT.joinT);
@@ -4054,9 +4056,19 @@ function ltopOpen(){const L=LTOPV||[];const md=['🥇','🥈','🥉'];
   modal('🏆 Top presentes da live',L.length?`<div class="ltlist">${L.map((q,i)=>`<div class="ltrow r${i}"><span class="ltm">${md[i]}</span>${ltopBub(q,i,'lta')}<span class="ltn"><b>${esc(q.name)}</b><small>${i+1}º lugar</small></span><span class="ltp">💎 ${q.pts}</span></div>`).join('')}</div><small style="color:var(--mut)">Conta os diamantes dos presentes mandados nesta live. Cada live nova começa do zero.</small>`:'Ninguém mandou presente nesta live ainda. Seja o primeiro! 🎁',[{t:'Fechar',pri:1,f:()=>{if(NET.on&&NET.host&&!NET.started)setTimeout(renderRoom,60);}}]);}
 /* quem está assistindo: bolinhas com foto ao lado do 👁; tocar abre o perfil (seguir, mensagem, amizade) */
 function lvViewers(){return (NET.specs||[]).filter(x=>x&&x.id&&!x.inv&&!LIVE.guests.includes(x.id));}
+/* expulsar da sala/live (só o dono): 1 semana, 15 dias, 1 mês ou permanente */
+function banUntil(id){const b=(S.lvban||{})[id];if(b==null)return null;if(b===0)return 0;if(Date.now()>b){delete S.lvban[id];save();return null;}return b;}
+function kickNow(id,until){try{roomPub({t:'nowatch',to:id,ban:until});}catch(e){}NET.specs=(NET.specs||[]).filter(y=>y.id!==id);NET.queue=(NET.queue||[]).filter(y=>y!==id);NET.speak=(NET.speak||[]).filter(y=>y!==id);
+  if(LIVE.guests.includes(id))try{liveKick(id);}catch(e){}try{voiceDrop(id);lqDel(id);}catch(e){}try{pubRoster();}catch(e){}}
+function hostMenu(x){const D=86400000;const set=(ms,txt)=>{S.lvban=S.lvban||{};S.lvban[x.id]=ms===0?0:Date.now()+ms;save();kickNow(x.id,S.lvban[x.id]);toast('🚫 '+x.name+' foi expulso '+txt);if(NET.on&&NET.host&&!NET.started)setTimeout(renderRoom,80);};
+  modal('⋮ '+esc(x.name),'<div style="color:var(--mut);font-size:13px">Expulsar tira a pessoa agora da sala e da live e ela não consegue entrar nas suas salas e lives até o prazo acabar.</div>',[
+    {t:'🚫 Expulsar por 1 semana',f:()=>set(7*D,'por 1 semana')},{t:'🚫 Expulsar por 15 dias',f:()=>set(15*D,'por 15 dias')},{t:'🚫 Expulsar por 1 mês',f:()=>set(30*D,'por 1 mês')},
+    {t:'⛔ Expulsar para sempre',f:()=>set(0,'para sempre')},{t:isBlk(x.id)?'✅ Desbloquear':'🔒 Bloquear',f:()=>{askBlk(x.id,x.name);}},
+    {t:'Voltar',pri:1,f:()=>setTimeout(()=>liveProfile(x),60)}]);}
 function liveProfile(x){const p={id:x.id,name:x.name||'Jogador',thumb:x.photo||x.thumb||null};
   if(p.id===S.uid){toast('👋 Esse é você');return;}showPlayer(p);
-  setTimeout(()=>{const mb=document.querySelector('#mod .box .mb');if(mb)mb.innerHTML=mb.innerHTML.replace('⚪ offline','👀 assistindo a live');document.querySelectorAll('#mod .box button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{if(NET.on&&NET.host&&!NET.started&&!$('#mod').classList.contains('on'))renderRoom();},120)));},30);}
+  setTimeout(()=>{const mb=document.querySelector('#mod .box .mb');if(mb)mb.innerHTML=mb.innerHTML.replace('⚪ offline','👀 assistindo a live');
+    if(mb&&NET.on&&NET.host){const box=mb.closest('.box');box.style.position='relative';const dm=h('button','pdots','⋮');dm.title='Opções do dono';dm.onclick=()=>hostMenu({id:p.id,name:p.name,photo:p.thumb});box.append(dm);}document.querySelectorAll('#mod .box button').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{if(NET.on&&NET.host&&!NET.started&&!$('#mod').classList.contains('on'))renderRoom();},120)));},30);}
 function lvvEl(cls){const b=h('div','lvviewers'+(cls?' '+cls:''));lvvFill(b);return b;}
 function lvvFill(b){const V=lvViewers(),n=(NET.specs||[]).length;const k=V.map(x=>x.id).join()+'|'+n;if(b.dataset.k===k)return;b.dataset.k=k;
   b.innerHTML=V.slice(0,3).map((x,i)=>x.photo?`<img class="lvvb" data-i="${esc(x.id)}" src="${esc(x.photo)}" alt="">`:`<span class="lvvb lvvi" data-i="${esc(x.id)}">${esc((x.name||'?').trim()[0]||'?').toUpperCase()}</span>`).join('')+`<button class="lvvn">👁 ${n}</button>`;
