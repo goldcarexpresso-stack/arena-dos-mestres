@@ -1720,6 +1720,8 @@ body:has(#roomCam) .nav,body:has(#roomCam) .ajuda-flutuante{visibility:hidden}
 .lqm{flex:1;min-width:0}.lqm b{display:block;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lqm small{color:var(--mut);font-size:11px}
 .lqr button{padding:8px 10px!important;min-height:0!important;border-radius:12px!important;font-size:13px!important;font-weight:900!important;box-shadow:none!important}
 .lqr .lqno{background:rgba(255,255,255,.1)!important;border:0!important;color:#fff!important}.lqr .lqok{background:linear-gradient(180deg,#2ee59d,#0ab36b)!important;border:0!important;color:#022!important}.lqr .lqok.off{filter:grayscale(1);opacity:.5}
+.gm.gmjoin{color:#9fe8ff;font-size:12.5px;padding:3px 8px!important;border-radius:10px;background:rgba(41,182,255,.1);margin:3px 0;animation:gmgin .4s ease}.gm.gmjoin b{color:#fff}
+.gm.gminv{color:#d9c8ff;background:rgba(180,92,255,.18);transition:opacity .4s,transform .4s}.gm.gminv.out{opacity:0;transform:translateX(-20px)}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -3768,7 +3770,8 @@ function onRoom(o){
     if(!NET.allowSpec||isBlk(o.from)){roomPub({t:'nowatch',to:o.from});return;}
     if(LIVE.on&&LIVE.priv&&!NET.specs.some(x=>x.id===o.from)&&String((o.info&&o.info.code)||'')!==LIVE.code){roomPub({t:'nowatch',to:o.from,priv:1});return;}
     if(NET.specs.length>=MAXSPEC&&!NET.specs.some(x=>x.id===o.from)){roomPub({t:'nowatch',to:o.from,full:1});return;}
-    if(!NET.specs.some(x=>x.id===o.from)){NET.specs.push({id:o.from,name:(o.info&&o.info.name)||'Jogador',photo:o.info&&o.info.photo,cos:o.info&&o.info.cos});toast('👀 '+((o.info&&o.info.name)||'Alguém')+' está assistindo');}
+    if(!NET.specs.some(x=>x.id===o.from)){const inv=!!(o.info&&o.info.inv),nm=(o.info&&o.info.name)||'Jogador';NET.specs.push({id:o.from,name:nm,photo:o.info&&o.info.photo,cos:o.info&&o.info.cos});toast(inv?'👻 Alguém invisível está assistindo':'👀 '+nm+' está assistindo');
+      if(LIVE.on){if(inv){roomPub({t:'lj',inv:1});ljFlash();}else{llogPush({k:'j',w:nm});roomPub({t:'lj',w:nm});}}}
     if(LIVE.on){roomPub({t:'live',on:true,guests:LIVE.guests});roomPub({t:'hist',to:o.from,log:LLOG.slice(-40)});}pubRoster();scrPush(true);return;}
   if(o.t==='micst'){if(o.on)MICON.add(o.from);else MICON.delete(o.from);renderSeats();return;}
   if(o.t==='askmic'){if(!NET.specs.some(x=>x.id===o.from))return;ASKS.add(o.from);renderSeats();const sp=NET.specs.find(x=>x.id===o.from);
@@ -3959,7 +3962,7 @@ function watchRoom(room,gid,code){
   Object.assign(NET,{on:true,spec:true,host:false,room,game:g,players:[],started:true,specs:[],queue:[],allowSpec:true,specMic:true,speak:[]});MICON.clear();renderWEmo();
   Object.assign(WT,{room,g:gid,last:null,sc:null,names:[],code:code||''});GCH.msgs=[];
   busSub(TOP.room(room));go('watch');$('#wView').innerHTML='<div class="wwait">⏳ Entrando na partida…</div>';$('#wChat').innerHTML='';watchUI();presence();
-  let n=0;const j=()=>{if(!NET.spec||NET.room!==room){clearInterval(WT.joinT);return;}if(n++>15){clearInterval(WT.joinT);leaveWatch(false);modal('Partida não encontrada','Essa partida já terminou.',[{t:'OK',pri:1}]);return;}roomPub({t:'watch',info:{id:S.uid,name:S.name,photo:thumb(),cos:myCos(),code:code||WT.code||''}});};
+  let n=0;const j=()=>{if(!NET.spec||NET.room!==room){clearInterval(WT.joinT);return;}if(n++>15){clearInterval(WT.joinT);leaveWatch(false);modal('Partida não encontrada','Essa partida já terminou.',[{t:'OK',pri:1}]);return;}roomPub({t:'watch',info:{id:S.uid,name:S.name,photo:thumb(),cos:myCos(),inv:invOn()?1:0,code:code||WT.code||''}});};
   j();WT.joinT=setInterval(j,2000);
 }
 function leaveWatch(send){if(send&&NET.room)roomPub({t:'unwatch'});voiceClose();const r=NET.room;clearInterval(WT.joinT);clearTimeout(WT.endT);
@@ -3974,6 +3977,7 @@ function onRoomSpec(o){
   if(o.t==='scr'){WT.last=o;clearInterval(WT.joinT);renderWatch();return;}
   if(o.t==='hist'){if(o.to!==S.uid||!Array.isArray(o.log))return;const l=$('#wChat');l.innerHTML='';o.log.slice(-40).forEach(e=>{const d=e&&llogLine(e);if(d)l.append(d);});l.scrollTop=l.scrollHeight;return;}
   if(o.t==='lclr'){$('#wChat').innerHTML='';return;}
+  if(o.t==='lj'){if(o.from!==liveHostId())return;if(o.inv)ljFlash();else wchatGift({k:'j',w:o.w});return;}
   if(o.t==='chat'){if(isBlk(o.from))return;const p=NET.players.find(x=>x.id===o.from),sp=NET.specs.find(x=>x.id===o.from);wchatAdd(p?'🎮 '+p.name:'👀 '+(sp?sp.name:(o.name||'Plateia')),modShow(o.text));return;}
   if(o.t==='emo'){if(NET.specs.some(x=>x.id===o.from))seatPop(o.from,o.e);else fly(o.e,true);return;}
   if(o.t==='micst'){if(o.on)MICON.add(o.from);else MICON.delete(o.from);renderSeats();return;}
@@ -3990,10 +3994,11 @@ function watchUI(){if(!NET.spec)return;const o=WT.last||{};const g=GAMES.find(x=
   const solo=String(NET.room||'').startsWith('solo');qb.style.display=(g&&g.id==='ludo')||solo?'none':'';{const wa=$('#wLiveAsk');if(wa&&solo)wa.style.display='none';}voiceUI();renderSeats();}
 /* rolagem da live: quem chega no meio vê os comentários e presentes desta live; cada live nova começa limpa */
 const LLOG=[];
-function llogLine(e){if(e.k==='g'){const g=GIFTS.find(x=>x.id===e.g);if(!g)return null;return h('div','gm gmgift',`<span class="gmg-art">${giftArt(g,'gmg-img')}</span><span><b>${esc(e.w||'Alguém')}</b> mandou <b>${esc(g.n)}</b>${e.to?' pra <b>'+esc(e.to)+'</b>':''} ${g.e}</span><i class="gmg-sp">✨</i>`);}
+function llogLine(e){if(e.k==='j')return h('div','gm gmjoin',`👋 <b>${esc(e.w||'Alguém')}</b> entrou na live`);if(e.k==='g'){const g=GIFTS.find(x=>x.id===e.g);if(!g)return null;return h('div','gm gmgift',`<span class="gmg-art">${giftArt(g,'gmg-img')}</span><span><b>${esc(e.w||'Alguém')}</b> mandou <b>${esc(g.n)}</b>${e.to?' pra <b>'+esc(e.to)+'</b>':''} ${g.e}</span><i class="gmg-sp">✨</i>`);}
   return h('div','gm',`<b>${esc(e.w)}:</b> ${esc(e.x)}`);}
 function llogPush(e){if(!(NET.host&&LIVE.on))return;LLOG.push(e);while(LLOG.length>50)LLOG.shift();lvFeedUI();}
-function lvFeedUI(){const f=$('#lvFeed');if(!f)return;f.innerHTML='';const L=LLOG.slice(-8);if(!L.length){f.innerHTML='<div class="lvfe">💬 Os comentários e presentes da live aparecem aqui</div>';return;}L.forEach(e=>{const d=llogLine(e);if(d)f.append(d);});f.scrollTop=f.scrollHeight;}
+function lvFeedUI(){const f=$('#lvFeed');if(!f)return;f.innerHTML='';const L=LLOG.slice(-8);if(!L.length&&!LJT.some(t=>t>Date.now())){f.innerHTML='<div class="lvfe">💬 Os comentários e presentes da live aparecem aqui</div>';return;}L.forEach(e=>{const d=llogLine(e);if(d)f.append(d);});const nw=Date.now();LJT.filter(t=>t>nw).forEach(t=>{const d=h('div','gm gmjoin gminv','👻 Alguém entrou no modo invisível');f.append(d);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),450);},Math.max(200,t-nw-400));});f.scrollTop=f.scrollHeight;}
+const LJT=[];function ljFlash(){LJT.push(Date.now()+2600);const box=[$('#wChat'),$('#lvFeed')].filter(Boolean);box.forEach(l=>{const d=h('div','gm gmjoin gminv','👻 Alguém entrou no modo invisível');l.append(d);l.scrollTop=l.scrollHeight;setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),450);},2200);});}
 function lvClear(){LLOG.length=0;roomPub({t:'lclr'});lvFeedUI();toast('🧹 Conversas da live limpas pra todo mundo');}
 function wchatGift(e){const l=$('#wChat');if(!l)return;const d=llogLine(e);if(!d)return;l.append(d);while(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight;}
 function wchatAdd(who,text){const l=$('#wChat');const d=h('div','gm',`<b>${esc(who)}:</b> ${esc(text)}`);l.append(d);while(l.children.length>60)l.firstChild.remove();l.scrollTop=l.scrollHeight;}
