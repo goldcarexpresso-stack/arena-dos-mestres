@@ -1732,6 +1732,8 @@ body:has(#roomCam) .nav,body:has(#roomCam) .ajuda-flutuante{visibility:hidden}
 .ltm{font-size:26px}.lta{width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid;display:inline-grid;place-items:center;background:#3a1478;color:#fff;font-weight:900;font-size:18px}
 .ltn{flex:1;min-width:0}.ltn b{display:block;color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ltn small{color:var(--mut);font-size:12px}.ltp{font-weight:900;color:#7fe7ff;font-size:15px}
 .lguest .wmk{display:none}
+.wjoin{display:flex;flex-direction:column;align-items:center;width:100%;margin:10px 0;padding:14px!important;border-radius:18px!important;font-size:18px!important;font-weight:900!important;color:#1a0d00!important;background:linear-gradient(180deg,#ffe27a,#ffb300)!important;border:0!important;box-shadow:0 6px 0 #a86f00,0 0 26px #ffb30088!important;animation:wjp 1.6s ease-in-out infinite}
+.wjoin small{font-size:12.5px;font-weight:800;opacity:.8;margin-top:2px}.wjoin:active{transform:translateY(4px)}@keyframes wjp{50%{box-shadow:0 6px 0 #a86f00,0 0 40px #ffd24acc}}
 /* ===== Tema Real da Arena: roxo real + ouro (combina com o mascote e os cenários) ===== */
 :root{--gold:#ffd24a;--gold2:#f5a623;--royal:#2a0f6e;--royal2:#150a3a}
 .card{background:linear-gradient(165deg,rgba(46,20,112,.82),rgba(20,10,50,.86))!important;border:1px solid rgba(255,210,74,.26)!important;border-radius:20px!important;
@@ -2072,6 +2074,7 @@ button.pri{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 14px rgba(123,47
   <div id="wView" class="wview"></div>
   <div id="wSeatB" class="seats" style="display:none"></div>
   <div class="emo" id="wEmo"></div>
+  <button id="wJoin" class="wjoin" style="display:none"></button>
   <div class="row wctl"><button id="wQueue" class="pri">✋ Quero jogar a próxima</button><button id="wMic">🎙️ Falar</button></div>
   <button id="wLiveAsk" class="wliveask">🙋📷 Pedir pra abrir minha câmera</button>
   <div class="gpanel wpanel"><div id="wChat" class="gmsgs"></div>
@@ -4002,7 +4005,9 @@ function watchUI(){if(!NET.spec)return;const o=WT.last||{};const g=GAMES.find(x=
   $('#wTitle').innerHTML=`👀 Assistindo <b>${esc(g?g.name:'')}</b>`;
   $('#wInfo').innerHTML=`${(o.n||NET.players.map(p=>p.name)).map(esc).join(' <i>x</i> ')}${o.sc&&o.need>1?` · Placar <b>${o.sc[0]} x ${o.sc[1]}</b>`:''} · 👀 ${NET.specs.length||1}`;
   const inq=NET.queue.includes(S.uid),qb=$('#wQueue');qb.textContent=inq?`✋ Na fila: ${NET.queue.indexOf(S.uid)+1}º — sair da fila`:'✋ Quero jogar a próxima';qb.classList.toggle('pri',!inq);
-  const solo=String(NET.room||'').startsWith('solo');qb.style.display=(g&&g.id==='ludo')||solo?'none':'';{const wa=$('#wLiveAsk');if(wa&&solo)wa.style.display='none';}voiceUI();renderSeats();}
+  const solo=String(NET.room||'').startsWith('solo');qb.style.display=(g&&g.id==='ludo')||solo?'none':'';
+  {const wj=$('#wJoin');const gg=g||NET.game;const free=!WT.last&&!solo&&gg&&NET.players.length<maxOf(gg)&&!NET.players.some(p=>p.id===S.uid);wj.style.display=free?'':'none';
+    if(free)wj.innerHTML=`🎮 Entrar e jogar <b>${esc(gg.name)}</b><small>${NET.players.length}/${maxOf(gg)} na mesa · tem lugar pra você!</small>`;}{const wa=$('#wLiveAsk');if(wa&&solo)wa.style.display='none';}voiceUI();renderSeats();}
 /* rolagem da live: quem chega no meio vê os comentários e presentes desta live; cada live nova começa limpa */
 const LLOG=[];
 function llogLine(e){if(e.k==='j')return h('div','gm gmjoin',`👋 <b>${esc(e.w||'Alguém')}</b> entrou na live`);if(e.k==='g'){const g=GIFTS.find(x=>x.id===e.g);if(!g)return null;return h('div','gm gmgift',`<span class="gmg-art">${giftArt(g,'gmg-img')}</span><span><b>${esc(e.w||'Alguém')}</b> mandou <b>${esc(g.n)}</b>${e.to?' pra <b>'+esc(e.to)+'</b>':''} ${g.e}</span><i class="gmg-sp">✨</i>`);}
@@ -5390,6 +5395,8 @@ $('#wBack').onclick=()=>{leaveWatch(true);go('lobby');};
 $('#wSend').onclick=wchatSend;$('#wIn').onkeydown=e=>{if(e.key==='Enter')wchatSend();};
 $('#wLiveAsk').onclick=()=>liveAsk();
 $('#wMic').onclick=()=>{if(canTalk())toggleMic();else askMic();};
+$('#wJoin').onclick=()=>{if(!NET.spec)return;const room=NET.room,g=GAMES.find(x=>x.id===((WT.last&&WT.last.g)||WT.g))||NET.game;if(!room||!g)return;
+  if(LIVE.guests.includes(S.uid))try{liveLeaveMe();}catch(e){}leaveWatch(true);setTimeout(()=>joinRoom(room,g),250);};
 $('#wQueue').onclick=()=>{if(!NET.spec)return;const on=!NET.queue.includes(S.uid);roomPub({t:'q',on});toast(on?'✋ Você entrou na fila — se alguém desistir, você joga':'Você saiu da fila');};
 $('#pBlk').onclick=openBlkList;$('#pTour').onclick=()=>{S.tips={};save();go('lobby');setTimeout(startTour,500);};$('#pFr').onclick=openFriends;
 $('#quit').onclick=()=>{
